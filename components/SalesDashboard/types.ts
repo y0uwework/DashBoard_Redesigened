@@ -52,6 +52,8 @@ export interface CityDot {
 }
 
 export interface IndiaMapProps {
+  periodLabel?: string;
+  className?: string;
   level: 0 | 1 | 2 | 3; // 0 regions · 1 states · 2 cities · 3 customers
   activeRegion?: string;
   activeState?: string;

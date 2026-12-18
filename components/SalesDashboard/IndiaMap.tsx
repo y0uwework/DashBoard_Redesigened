@@ -199,7 +199,15 @@ export default function IndiaMap(p: Props) {
   const maxCity = Math.max(1, ...p.cities.map((c) => c.total));
 
   return (
-    <div className="relative h-[420px] overflow-hidden rounded-xl border border-line bg-gradient-to-br from-brand-100/60 to-white sm:h-[520px]">
+    <div className={`relative overflow-hidden rounded-xl border border-line bg-gradient-to-br from-brand-100/60 to-white ${p.className ?? "h-[420px] sm:h-[520px]"}`}>
+      <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
+        <h2 className="text-sm font-semibold text-ink-900 sm:text-base">Regional Sales</h2>
+        {/* {p.periodLabel && (
+          <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-600">
+            {p.periodLabel}
+          </span>
+        )} */}
+      </div>
       <svg
         ref={svgRef}
         viewBox={`0 0 ${MAP.w} ${MAP.h}`}
@@ -332,16 +340,16 @@ export default function IndiaMap(p: Props) {
         </div>
       )}
 
-      <div className="absolute bottom-3 left-3 rounded-md bg-white/80 px-2 py-1 text-[11px] text-ink-500 backdrop-blur">
+      {/* <div className="absolute bottom-3 left-3 rounded-md bg-white/80 px-2 py-1 text-[11px] text-ink-500 backdrop-blur">
         {
           [
             "Click a region",
-            "Click a state",
+            "Click a state", 
             "Click a city dot or pick from the list",
             `Customers in ${p.activeCity ?? ""}`,
           ][p.level]
         }
-      </div>
+      </div> */}
     </div>
   );
 }

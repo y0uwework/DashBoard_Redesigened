@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Map as MapIcon } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import IndiaMap from "./IndiaMap";
 import type { Customer, RegionSales, Node, StateInfo, CityDot, RegionalSalesProps, RegionalSalesRowProps } from "./types";
 
@@ -150,9 +151,21 @@ export default function RegionalSales({
   const root = useMemo(() => buildTree(data), [data]);
   const [path, setPath] = useState<string[]>([]);
   const [hoverRow, setHoverRow] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   // reset if the data (e.g. month filter) changes underneath us
   useEffect(() => setPath([]), [data]);
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPath([]);
+        setExpanded(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [expanded]);
 
   const level = path.length as 0 | 1 | 2 | 3;
   const nodeAt = (p: string[]) =>
@@ -204,110 +217,139 @@ export default function RegionalSales({
   const go = (p: string[]) => {
     setHoverRow(null);
     setPath(p);
+    if (p.length > 0) setExpanded(true);
+    else setExpanded(false);
+  };
+  const close = () => {
+    setPath([]);
+    setExpanded(false);
   };
 
-  return (
-    <div className="rounded-2xl border border-line bg-white p-6 transition hover:shadow-md">
-      {/* header */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          {level > 0 && (
+  const mapProps = {
+    periodLabel,
+    level,
+    activeRegion: path[0],
+    activeState: path[1],
+    activeCity: path[2],
+    stateInfo,
+    regionTotals,
+    cities,
+    highlight,
+    highlightCity: level === 2 ? (hoverRow ?? undefined) : undefined,
+    format: lacs,
+    onRegion: (r: string) => go([r]),
+    onState: (s: string) => go([stateInfo[s].region, s]),
+    onCity: (c: string) => level >= 2 && go([...path.slice(0, 2), c]),
+  };
+
+  const panel = (
+    <div className="flex min-h-0 flex-col">
+      <nav className="mb-3 flex flex-wrap items-center gap-1 text-xs">
+        {crumbs.map(([name, p], i) => (
+          <span key={name} className="flex items-center gap-1">
+            {i > 0 && <span className="text-ink-500">/</span>}
             <button
-              onClick={() => go(path.slice(0, -1))}
-              aria-label="Back"
-              className="flex size-8 items-center justify-center rounded-lg border border-line text-ink-500 transition hover:bg-brand-100/50 hover:text-brand-600"
+              onClick={() => go(p as string[])}
+              className={`rounded-md px-1.5 py-0.5 font-medium transition ${
+                i === crumbs.length - 1
+                  ? "bg-brand-100 text-brand-600"
+                  : "text-ink-500 hover:bg-brand-100/50 hover:text-brand-600"
+              }`}
             >
-              <ChevronLeft className="size-4" />
+              {name}
             </button>
-          )}
-          <h2 className="text-xl font-semibold text-ink-900">Regional Sales</h2>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-600">
-            {periodLabel}
           </span>
-          <button
-            onClick={() => go([])}
-            className="flex items-center gap-1 rounded-md bg-brand-600 px-2.5 py-1 text-xs font-medium text-white transition-colors duration-150 hover:bg-brand-500"
-          >
-            <MapIcon className="size-3" />
-            All India
-          </button>
+        ))}
+      </nav>
+
+      <div className="mb-4 rounded-xl bg-brand-100/50 p-4">
+        <div className="text-xs font-medium uppercase tracking-wide text-ink-500">
+          {level === 0 ? "Total sales" : `${node.name} sales`}
+        </div>
+        <div className="mt-1 text-2xl font-semibold text-ink-900">
+          {lacs(node.total)}
+        </div>
+        <div className="mt-0.5 text-xs text-ink-500">
+          {level === 0
+            ? `${node.children.length} regions · ${node.customers} customers`
+            : `${share}% of ${parent!.name} · ${node.customers} customer${node.customers === 1 ? "" : "s"}`}
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        {/* map */}
-        <div className="lg:col-span-3">
-          <IndiaMap
-            level={level}
-            activeRegion={path[0]}
-            activeState={path[1]}
-            activeCity={path[2]}
-            stateInfo={stateInfo}
-            regionTotals={regionTotals}
-            cities={cities}
-            highlight={highlight}
-            highlightCity={level === 2 ? (hoverRow ?? undefined) : undefined}
-            format={lacs}
-            onRegion={(r) => go([r])}
-            onState={(s) => go([stateInfo[s].region, s])}
-            onCity={(c) => level >= 2 && go([...path.slice(0, 2), c])}
+      <div className="mb-1 px-1 text-[11px] font-medium uppercase tracking-wide text-ink-500">
+        {LEVELS[level]} ({node.children.length})
+      </div>
+      <div className="flex-1 space-y-1 overflow-y-auto pr-1">
+        {node.children.map((c, i) => (
+          <Row
+            key={`${path.join("/")}/${c.name}`}
+            node={c}
+            index={i}
+            leaf={level === 3}
+            pct={Math.round((c.total / node.total) * 100)}
+            onClick={() => go([...path, c.name])}
+            onHover={(on) => setHoverRow(on ? c.name : null)}
           />
-        </div>
-
-        {/* panel */}
-        <div className="flex min-h-0 flex-col lg:col-span-2">
-          <nav className="mb-3 flex flex-wrap items-center gap-1 text-xs">
-            {crumbs.map(([name, p], i) => (
-              <span key={name} className="flex items-center gap-1">
-                {i > 0 && <span className="text-ink-500">/</span>}
-                <button
-                  onClick={() => go(p as string[])}
-                  className={`rounded-md px-1.5 py-0.5 font-medium transition ${
-                    i === crumbs.length - 1
-                      ? "bg-brand-100 text-brand-600"
-                      : "text-ink-500 hover:bg-brand-100/50 hover:text-brand-600"
-                  }`}
-                >
-                  {name}
-                </button>
-              </span>
-            ))}
-          </nav>
-
-          <div className="mb-4 rounded-xl bg-brand-100/50 p-4">
-            <div className="text-xs font-medium uppercase tracking-wide text-ink-500">
-              {level === 0 ? "Total sales" : `${node.name} sales`}
-            </div>
-            <div className="mt-1 text-2xl font-semibold text-ink-900">
-              {lacs(node.total)}
-            </div>
-            <div className="mt-0.5 text-xs text-ink-500">
-              {level === 0
-                ? `${node.children.length} regions · ${node.customers} customers`
-                : `${share}% of ${parent!.name} · ${node.customers} customer${node.customers === 1 ? "" : "s"}`}
-            </div>
-          </div>
-
-          <div className="mb-1 px-1 text-[11px] font-medium uppercase tracking-wide text-ink-500">
-            {LEVELS[level]} ({node.children.length})
-          </div>
-          <div className="max-h-[340px] space-y-1 overflow-y-auto pr-1">
-            {node.children.map((c, i) => (
-              <Row
-                key={`${path.join("/")}/${c.name}`}
-                node={c}
-                index={i}
-                leaf={level === 3}
-                pct={Math.round((c.total / node.total) * 100)}
-                onClick={() => go([...path, c.name])}
-                onHover={(on) => setHoverRow(on ? c.name : null)}
-              />
-            ))}
-          </div>
-        </div>
+        ))}
       </div>
     </div>
+  );
+
+  return (
+    <>
+      {/* compact in-flow card: map only, no right-side data by default */}
+      {/* <div> */}
+        <IndiaMap {...mapProps} />
+      {/* </div> */}
+
+      {/* expanded overlay: map + right-side data, high z-index, no page deformation */}
+      {expanded &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 p-4"
+            onClick={close}
+          >
+            <div
+              className="relative flex h-[min(88vh,920px)] w-[min(1280px,96vw)] flex-col rounded-2xl bg-white p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  {level > 0 && (
+                    <button
+                      onClick={() => go(path.slice(0, -1))}
+                      aria-label="Back"
+                      className="flex size-8 items-center justify-center rounded-lg border border-line text-ink-500 transition hover:bg-brand-100/50 hover:text-brand-600"
+                    >
+                      <ChevronLeft className="size-4" />
+                    </button>
+                  )}
+                  <h2 className="text-xl font-semibold text-ink-900">Regional Sales</h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-600">
+                    {periodLabel}
+                  </span>
+                  <button
+                    onClick={close}
+                    aria-label="Close"
+                    className="flex size-8 items-center justify-center rounded-lg border border-line text-ink-500 transition hover:bg-brand-100/50 hover:text-brand-600"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-5">
+                <div className="min-h-0 lg:col-span-3">
+                  <IndiaMap {...mapProps} className="h-full" />
+                </div>
+                <div className="min-h-0 lg:col-span-2">{panel}</div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
