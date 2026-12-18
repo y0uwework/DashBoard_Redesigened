@@ -63,19 +63,13 @@ export default function SalesByCategory({
   data = SALES_DATA,
 }: SalesByCategoryProps) {
   const cats = useMemo(() => enrich(data), [data]);
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const [open, setOpen] = useState<string | null>(null);
 
   const totalM = sum(cats.map((c) => c.m));
   const totalFY = sum(cats.map((c) => c.fy));
-  const allOpen = cats.length > 0 && open.size === cats.length;
 
   const toggle = (name: string) =>
-    setOpen((prev) => {
-      const next = new Set(prev);
-      if (next.has(name)) next.delete(name);
-      else next.add(name);
-      return next;
-    });
+    setOpen((prev) => (prev === name ? null : name));
 
   return (
     <section className="rounded-lg border border-line bg-white p-3">
@@ -88,12 +82,10 @@ export default function SalesByCategory({
           <span>₹ Lacs · Month / FY</span>
           <button
             type="button"
-            onClick={() =>
-              setOpen(allOpen ? new Set() : new Set(cats.map((c) => c.name)))
-            }
+            onClick={() => setOpen(open ? null : cats[0]?.name ?? null)}
             className="rounded px-1.5 py-0.5 font-medium text-brand-600 hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
-            {allOpen ? "Collapse all" : "Expand all"}
+            {open ? "Collapse all" : "Expand all"}
           </button>
         </div>
       </div>
@@ -117,7 +109,7 @@ export default function SalesByCategory({
 
       {/* Categories */}
       {cats.map((c) => {
-        const isOpen = open.has(c.name);
+        const isOpen = open === c.name;
         const panelId = `${slug(c.name)}-panel`;
 
         return (
