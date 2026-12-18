@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { SALES_DATA } from "@/config/sales-by-category.config";
 import type {
   Category,
-  GroupV,
   CategoryV,
   SalesByCategoryProps,
 } from "./types";
@@ -15,11 +14,11 @@ export { SALES_DATA };
 
 // Group colours are by position: 1st group is always blue, 2nd green, etc.
 const SEG = [
-  { bar: "bg-sky-100 text-sky-800", dot: "bg-sky-500" },
-  { bar: "bg-emerald-100 text-emerald-800", dot: "bg-emerald-500" },
-  { bar: "bg-amber-100 text-amber-800", dot: "bg-amber-500" },
-  { bar: "bg-violet-100 text-violet-800", dot: "bg-violet-500" },
-  { bar: "bg-slate-200 text-slate-700", dot: "bg-slate-400" },
+  { bar: "bg-sky-200 text-sky-900", dot: "bg-sky-600" },
+  { bar: "bg-emerald-200 text-emerald-900", dot: "bg-emerald-600" },
+  { bar: "bg-amber-200 text-amber-900", dot: "bg-amber-600" },
+  { bar: "bg-violet-200 text-violet-900", dot: "bg-violet-600" },
+  { bar: "bg-slate-300 text-slate-900", dot: "bg-slate-600" },
 ];
 
 const fmtM = new Intl.NumberFormat("en-IN", {
@@ -64,6 +63,7 @@ export default function SalesByCategory({
 }: SalesByCategoryProps) {
   const cats = useMemo(() => enrich(data), [data]);
   const [open, setOpen] = useState<string | null>(null);
+  const [highlighted, setHighlighted] = useState<Record<string, string | null>>({});
 
   const totalM = sum(cats.map((c) => c.m));
   const totalFY = sum(cats.map((c) => c.fy));
@@ -111,6 +111,13 @@ export default function SalesByCategory({
       {cats.map((c) => {
         const isOpen = open === c.name;
         const panelId = `${slug(c.name)}-panel`;
+        const activeGroup = highlighted[c.name] ?? null;
+        const orderedGroups = activeGroup
+          ? [
+              ...c.groups.filter((g) => g.name === activeGroup),
+              ...c.groups.filter((g) => g.name !== activeGroup),
+            ]
+          : c.groups;
 
         return (
           <div key={c.name} className="border-b border-line last:border-b-0">
@@ -133,9 +140,20 @@ export default function SalesByCategory({
                     return (
                       <span
                         key={g.name}
+                        role="button"
+                        tabIndex={0}
                         title={`${g.name}: ₹ ${fmtFY.format(g.fy)} Lacs FY (${Math.round(p)}%)`}
                         style={{ flexGrow: g.fy, flexBasis: 0 }}
-                        className={`flex min-w-0 items-center truncate px-1.5 text-[11px] ${SEG[i % SEG.length].bar}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpen(c.name);
+                          setHighlighted((prev) => ({
+                            ...prev,
+                            [c.name]:
+                              prev[c.name] === g.name ? null : g.name,
+                          }));
+                        }}
+                        className={`flex min-w-0 cursor-pointer items-center truncate px-1.5 text-[11px] ${SEG[i % SEG.length].bar}`}
                       >
                         {segLabel(g.name, p)}
                       </span>
@@ -183,17 +201,20 @@ export default function SalesByCategory({
                   </div>
                 </div>
 
-                {c.groups.map((g, gi) => (
+                {orderedGroups.map((g, gi) => {
+                  const colorIndex = c.groups.indexOf(g);
+                  const isHighlighted = activeGroup === g.name;
+                  return (
                   <div key={g.name}>
                     {/* Group row */}
                     <div className={`${COLS} mt-0.5`}>
                       <span />
                       <div
-                        className={`${INNER} h-6 rounded bg-slate-50 text-xs font-medium text-ink-900`}
+                        className={`${INNER} h-6 rounded text-xs font-medium text-ink-900 ${isHighlighted ? "bg-sky-100" : "bg-slate-50"}`}
                       >
                         <span className="flex items-center truncate pl-2">
                           <span
-                            className={`mr-1.5 inline-block h-2 w-2 shrink-0 rounded-sm ${SEG[gi % SEG.length].dot}`}
+                            className={`mr-1.5 inline-block h-2 w-2 shrink-0 rounded-sm ${SEG[colorIndex % SEG.length].dot}`}
                           />
                           {g.name}
                         </span>
@@ -213,7 +234,7 @@ export default function SalesByCategory({
                     {g.products.map((p) => (
                       <div key={p.name} className={COLS}>
                         <span />
-                        <div className={`${INNER} h-6 text-xs text-ink-900`}>
+                        <div className={`${INNER} h-6 text-xs text-ink-900 ${isHighlighted ? "bg-sky-100" : ""}`}>
                           <span className="truncate border-l border-line pl-5">
                             {p.name}
                           </span>
@@ -230,7 +251,8 @@ export default function SalesByCategory({
                       </div>
                     ))}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
