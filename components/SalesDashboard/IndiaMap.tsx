@@ -31,7 +31,29 @@ export default function IndiaMap(p: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const [tip, setTip] = useState({ x: 0, y: 0 });
   const [tick, setTick] = useState(0);
-  const [view, setView] = useState<"grid" | "map">(p.initialView ?? "grid");
+  const [internalView, setInternalView] = useState<"grid" | "map">(p.initialView ?? "grid");
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("indiaMapView");
+      if (stored === "grid" || stored === "map") {
+        if (p.onViewChange) p.onViewChange(stored);
+        else setInternalView(stored);
+      }
+    } catch {
+      /* ignore */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const view = p.view ?? internalView;
+  const setView = (v: "grid" | "map") => {
+    if (p.onViewChange) p.onViewChange(v);
+    else setInternalView(v);
+    try {
+      window.localStorage.setItem("indiaMapView", v);
+    } catch {
+      /* ignore */
+    }
+  };
 
   useEffect(() => {
     const onResize = () => setTick((t) => t + 1);

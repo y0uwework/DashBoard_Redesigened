@@ -151,6 +151,22 @@ export default function RegionalSales({
   const [path, setPath] = useState<string[]>([]);
   const [hoverRow, setHoverRow] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [view, setView] = useState<"grid" | "map">("grid");
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("indiaMapView");
+      if (stored === "grid" || stored === "map") setView(stored);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("indiaMapView", view);
+    } catch {
+      /* ignore */
+    }
+  }, [view]);
 
   // reset if the data (e.g. month filter) changes underneath us
   useEffect(() => setPath([]), [data]);
@@ -297,7 +313,7 @@ export default function RegionalSales({
     <>
       {/* compact in-flow card: map only, no right-side data by default */}
       {/* <div> */}
-        <IndiaMap {...mapProps} fillGrid onBack={() => (level > 0 ? go(path.slice(0, -1)) : undefined)} />
+        <IndiaMap {...mapProps} view={view} onViewChange={setView} fillGrid onBack={() => (level > 0 ? go(path.slice(0, -1)) : undefined)} />
       {/* </div> */}
 
       {/* expanded overlay: map + right-side data, high z-index, no page deformation */}
@@ -337,7 +353,7 @@ export default function RegionalSales({
 
               <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-5">
                 <div className="min-h-0 lg:col-span-3">
-                  <IndiaMap {...mapProps} className="h-full" onBack={() => level > 0 ? go(path.slice(0, -1)) : undefined} />
+                  <IndiaMap {...mapProps} view={view} onViewChange={setView} className="h-full" onBack={() => level > 0 ? go(path.slice(0, -1)) : undefined} />
                 </div>
                 <div className="min-h-0 lg:col-span-2">{panel}</div>
               </div>

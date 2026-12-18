@@ -69,6 +69,8 @@ export interface IndiaMapProps {
   onCity: (c: string) => void;
   onBack?: () => void;
   initialView?: "grid" | "map";
+  view?: "grid" | "map";
+  onViewChange?: (v: "grid" | "map") => void;
   fillGrid?: boolean;
 }
 
