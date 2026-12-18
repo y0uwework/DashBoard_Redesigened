@@ -286,7 +286,7 @@ export default function IndiaMap(p: Props) {
         )}
       </div>
       {/* top-right grid / map toggle */}
-      <div className="absolute right-3 top-3 z-20 flex items-center rounded-lg border border-line bg-white/80 p-0.5 backdrop-blur">
+      <div className="absolute right-3 top-3 z-20 flex items-center gap-2 rounded-lg border border-line bg-white/80 p-0.5 backdrop-blur">
         <button
           type="button"
           onClick={() => setView("grid")}
