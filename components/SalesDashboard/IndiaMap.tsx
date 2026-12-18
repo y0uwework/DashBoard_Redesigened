@@ -204,7 +204,7 @@ export default function IndiaMap(p: Props) {
   // ── grid (cards) view data ──
   const gridItems = useMemo(() => {
     if (p.level === 0) {
-      return Object.keys(p.regionTotals)
+      const regions = Object.keys(p.regionTotals)
         .map((r) => {
           const info = Object.values(p.stateInfo).find((i) => i.region === r);
           return {
@@ -212,9 +212,18 @@ export default function IndiaMap(p: Props) {
             total: p.regionTotals[r],
             color: info?.color ?? "#4f46e5",
             onClick: () => p.onRegion(r),
+            fullWidth: false,
           };
         })
         .sort((a, b) => b.total - a.total);
+      regions.push({
+        name: "Miscellaneous",
+        total: 0,
+        color: "#94a3b8",
+        onClick: () => {},
+        fullWidth: true,
+      });
+      return regions;
     }
     if (p.level === 1) {
       return Object.entries(p.stateInfo)
@@ -224,6 +233,7 @@ export default function IndiaMap(p: Props) {
           total: i.total,
           color: i.color,
           onClick: () => p.onState(name),
+          fullWidth: false,
         }))
         .sort((a, b) => b.total - a.total);
     }
@@ -234,6 +244,7 @@ export default function IndiaMap(p: Props) {
           total: c.total,
           color: c.color,
           onClick: () => p.onCity(c.name),
+          fullWidth: false,
         }))
         .sort((a, b) => b.total - a.total);
     }
@@ -317,7 +328,7 @@ export default function IndiaMap(p: Props) {
                   key={item.name}
                   type="button"
                   onClick={item.onClick}
-                  className="flex flex-col gap-1 rounded-xl border border-line bg-white p-3 text-left shadow-sm transition hover:border-brand-300 hover:bg-brand-50"
+                  className={`flex flex-col gap-1 rounded-xl border border-line bg-white p-3 text-left shadow-sm transition hover:border-brand-300 hover:bg-brand-50 ${item.fullWidth ? "col-span-full" : ""}`}
                 >
                   <div className="flex items-center gap-2">
                     <span
