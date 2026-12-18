@@ -6,42 +6,10 @@ import { X } from "lucide-react";
 import orgTreeJson from "@/config/OrgTree.json";
 import {
   CollapsibleTreeTable,
-  type TreeNodeBase,
   type TreeColumn,
   type ChildResult,
 } from "@/components/tree/collapsible-tree-table";
-
-interface MyTeamRow {
-  segment: string;
-  tier: string;
-  location: string;
-  prevMonth: string;
-  curMonth: string;
-  targetNov: string;
-  fy: string;
-  targetFy: string;
-  mnAchvd: string;
-  fyAchvd: string;
-  children?: MyTeamRow[];
-}
-
-interface MyTeamProps {
-  team?: MyTeamRow[];
-}
-
-interface TeamNode extends TreeNodeBase {
-  segment: string;
-  tier: string;
-  location: string;
-  prevMonth: string;
-  curMonth: string;
-  targetNov: string;
-  fy: string;
-  targetFy: string;
-  mnAchvd: string;
-  fyAchvd: string;
-  children?: TeamNode[];
-}
+import type { MyTeamRow, MyTeamProps, TeamNode } from "./types";
 
 function toNode(row: MyTeamRow): TeamNode {
   const kids = row.children?.map(toNode);

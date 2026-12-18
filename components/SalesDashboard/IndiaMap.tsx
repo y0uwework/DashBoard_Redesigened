@@ -1,0 +1,347 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import rawMap from "@/config/india-map.json";
+import { ISLAND_STATES } from "@/config/india-cities.config";
+import type { IndiaMapData, StateInfo, CityDot, IndiaMapProps } from "./types";
+
+export type { StateInfo, CityDot } from "./types";
+
+type Props = IndiaMapProps;
+
+const MAP = rawMap as unknown as IndiaMapData;
+const GREY = "#eceef3";
+
+const project = (lat: number, lng: number): [number, number] => {
+  const { k, minx, miny, s } = MAP.proj;
+  return [(lng * k - minx) * s, (-lat - miny) * s];
+};
+
+export default function IndiaMap(p: Props) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const pathRefs = useRef<Record<string, SVGPathElement | null>>({});
+  const vbRef = useRef<number[]>([0, 0, MAP.w, MAP.h]);
+  const raf = useRef(0);
+
+  const [box, setBox] = useState<number[]>([0, 0, MAP.w, MAP.h]); // target viewBox (drives label size)
+  const [ready, setReady] = useState(true); // labels appear after the zoom finishes
+  const [hover, setHover] = useState<string | null>(null);
+  const [tip, setTip] = useState({ x: 0, y: 0 });
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const onResize = () => setTick((t) => t + 1);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  // ── zoom to the active region / state ──
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const known = Object.keys(p.stateInfo);
+    const names =
+      p.level === 0
+        ? known.filter((s) => !ISLAND_STATES.has(s))
+        : p.level === 1
+          ? known.filter(
+              (s) =>
+                p.stateInfo[s].region === p.activeRegion &&
+                !ISLAND_STATES.has(s),
+            )
+          : [p.activeState!];
+    const list = names.length
+      ? names
+      : known.filter((s) => p.stateInfo[s].region === p.activeRegion);
+
+    let x0 = 1e9,
+      y0 = 1e9,
+      x1 = -1e9,
+      y1 = -1e9;
+    list.forEach((n) => {
+      const b = pathRefs.current[n]?.getBBox();
+      if (!b) return;
+      x0 = Math.min(x0, b.x);
+      y0 = Math.min(y0, b.y);
+      x1 = Math.max(x1, b.x + b.width);
+      y1 = Math.max(y1, b.y + b.height);
+    });
+    if (x1 < x0) return;
+    let w = (x1 - x0) * 1.18,
+      h = (y1 - y0) * 1.18;
+    const ar = svg.clientWidth / svg.clientHeight || 1;
+    if (w / h < ar) w = h * ar;
+    else h = w / ar;
+    const to = [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h];
+
+    setReady(false);
+    setBox(to);
+    cancelAnimationFrame(raf.current);
+    const from = vbRef.current.slice();
+    const t0 = performance.now();
+    const ease = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / 650),
+        e = ease(k);
+      vbRef.current = from.map((f, i) => f + (to[i] - f) * e);
+      svg.setAttribute("viewBox", vbRef.current.join(" "));
+      if (k < 1) raf.current = requestAnimationFrame(step);
+      else setReady(true);
+    };
+    raf.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf.current);
+  }, [p.level, p.activeRegion, p.activeState, p.stateInfo, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── per-state paint ──
+  const paint = (name: string) => {
+    const info = p.stateInfo[name];
+    if (!info) return { fill: GREY, opacity: 1, clickable: false };
+    const maxS =
+      p.level >= 1
+        ? Math.max(
+            ...Object.values(p.stateInfo)
+              .filter((i) => i.region === p.activeRegion)
+              .map((i) => i.total),
+          )
+        : 1;
+    if (p.level === 0)
+      return { fill: info.color, opacity: 0.9, clickable: true };
+    if (info.region !== p.activeRegion)
+      return { fill: GREY, opacity: 1, clickable: false };
+    if (p.level === 1)
+      return {
+        fill: info.color,
+        opacity: 0.4 + (0.55 * info.total) / maxS,
+        clickable: true,
+      };
+    return name === p.activeState
+      ? { fill: info.color, opacity: 1, clickable: false }
+      : { fill: info.color, opacity: 0.22, clickable: true };
+  };
+
+  const onClick = (name: string) => {
+    const info = p.stateInfo[name];
+    if (!info) return;
+    if (p.level === 0) p.onRegion(info.region);
+    else if (info.region === p.activeRegion && name !== p.activeState)
+      p.onState(name);
+  };
+
+  // ── tooltip text ──
+  const tipText = useMemo(() => {
+    if (!hover) return null;
+    const info = p.stateInfo[hover];
+    if (!info) return { t: hover, s: "No sales assigned" };
+    return p.level === 0
+      ? { t: `${info.region} region`, s: p.format(p.regionTotals[info.region]) }
+      : { t: hover, s: p.format(info.total) };
+  }, [hover, p.level, p.stateInfo, p.regionTotals, p.format]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const lit = new Set(p.highlight);
+  if (hover && p.stateInfo[hover]) {
+    if (p.level === 0)
+      Object.entries(p.stateInfo).forEach(
+        ([n, i]) => i.region === p.stateInfo[hover].region && lit.add(n),
+      );
+    else lit.add(hover);
+  }
+
+  const vw = box[2];
+  const short = (v: number) => p.format(v).replace(" Lacs", "L");
+
+  // labels
+  const labels: {
+    t: string;
+    sub?: string;
+    x: number;
+    y: number;
+    fs: number;
+  }[] = [];
+  if (ready) {
+    if (p.level === 0) {
+      Object.keys(p.regionTotals).forEach((r) => {
+        const pts = Object.entries(p.stateInfo)
+          .filter(([n, i]) => i.region === r && !ISLAND_STATES.has(n))
+          .map(([n]) => MAP.s[n].c);
+        if (!pts.length) return;
+        labels.push({
+          t: r,
+          sub: short(p.regionTotals[r]),
+          x: pts.reduce((a, q) => a + q[0], 0) / pts.length,
+          y: pts.reduce((a, q) => a + q[1], 0) / pts.length,
+          fs: vw / 46,
+        });
+      });
+    } else if (p.level === 1) {
+      Object.entries(p.stateInfo).forEach(([n, i]) => {
+        if (i.region !== p.activeRegion) return;
+        const b = pathRefs.current[n]?.getBBox();
+        if (!b || b.width < vw * 0.11) return; // skip tiny states, the list has them
+        labels.push({
+          t: n,
+          sub: short(i.total),
+          x: MAP.s[n].c[0],
+          y: MAP.s[n].c[1],
+          fs: vw / 40,
+        });
+      });
+    } else if (p.activeState) {
+      labels.push({
+        t: p.activeState,
+        x: box[0] + box[2] / 2,
+        y: box[1] + box[3] * 0.07,
+        fs: vw / 30,
+      });
+    }
+  }
+
+  const maxCity = Math.max(1, ...p.cities.map((c) => c.total));
+
+  return (
+    <div className="relative h-[420px] overflow-hidden rounded-xl border border-line bg-gradient-to-br from-brand-100/60 to-white sm:h-[520px]">
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${MAP.w} ${MAP.h}`}
+        preserveAspectRatio="xMidYMid meet"
+        className="size-full"
+      >
+        <g>
+          {Object.entries(MAP.s).map(([name, s]) => {
+            const { fill, opacity, clickable } = paint(name);
+            const selected = p.level >= 2 && name === p.activeState;
+            return (
+              <path
+                key={name}
+                ref={(el) => {
+                  pathRefs.current[name] = el;
+                }}
+                d={s.d}
+                style={{
+                  fill,
+                  opacity,
+                  cursor: clickable ? "pointer" : "default",
+                }}
+                className={`stroke-white transition-[fill,opacity,filter] duration-500 [stroke-linejoin:round] [vector-effect:non-scaling-stroke] ${
+                  selected ? "!stroke-ink-900 stroke-[1.6]" : "stroke-1"
+                } ${lit.has(name) ? "[filter:brightness(.86)_saturate(1.2)]" : ""}`}
+                onMouseEnter={() => setHover(name)}
+                onMouseMove={(e) => {
+                  const b = svgRef.current!.getBoundingClientRect();
+                  setTip({
+                    x: Math.min(e.clientX - b.left + 14, b.width - 160),
+                    y: e.clientY - b.top + 14,
+                  });
+                }}
+                onMouseLeave={() => setHover(null)}
+                onClick={() => onClick(name)}
+              />
+            );
+          })}
+        </g>
+
+        {/* city dots (state selected) */}
+        {ready && p.level >= 2 && (
+          <g>
+            {p.cities.map((c) => {
+              const [x, y] = project(c.lat, c.lng);
+              const r = (vw / 120) * (0.8 + (0.9 * c.total) / maxCity);
+              const active = c.name === p.activeCity,
+                hot = c.name === p.highlightCity;
+              return (
+                <g
+                  key={c.name}
+                  className="cursor-pointer"
+                  onClick={() => p.onCity(c.name)}
+                >
+                  {(active || hot) && (
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r={r * 2.4}
+                      fill={c.color}
+                      opacity={0.25}
+                      className="animate-ping [transform-box:fill-box] [transform-origin:center]"
+                    />
+                  )}
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={r}
+                    fill={active ? "#0f172a" : "#fff"}
+                    stroke={active ? "#fff" : "#0f172a"}
+                    strokeWidth={r * 0.35}
+                  />
+                  <text
+                    x={x}
+                    y={y - r * 1.8}
+                    textAnchor="middle"
+                    fontSize={vw / 62}
+                    fontWeight={600}
+                    className="pointer-events-none fill-ink-900 [paint-order:stroke]"
+                    stroke="#fff"
+                    strokeWidth={vw / 240}
+                    strokeLinejoin="round"
+                  >
+                    {c.name}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        )}
+
+        {/* labels */}
+        <g className="pointer-events-none">
+          {labels.map((l) => (
+            <text
+              key={l.t}
+              x={l.x}
+              y={l.y}
+              textAnchor="middle"
+              fontSize={l.fs}
+              fontWeight={600}
+              className="fill-ink-900 [paint-order:stroke]"
+              stroke="#fff"
+              strokeWidth={l.fs * 0.28}
+              strokeLinejoin="round"
+            >
+              {l.t}
+              {l.sub && (
+                <tspan
+                  x={l.x}
+                  dy={l.fs * 1.2}
+                  fontWeight={500}
+                  className="fill-ink-500"
+                >
+                  {l.sub}
+                </tspan>
+              )}
+            </text>
+          ))}
+        </g>
+      </svg>
+
+      {hover && tipText && (
+        <div
+          className="pointer-events-none absolute rounded-lg bg-ink-900 px-2.5 py-1.5 text-xs text-white shadow-lg"
+          style={{ left: tip.x, top: tip.y }}
+        >
+          <b>{tipText.t}</b>
+          <div className="text-white/70">{tipText.s}</div>
+        </div>
+      )}
+
+      <div className="absolute bottom-3 left-3 rounded-md bg-white/80 px-2 py-1 text-[11px] text-ink-500 backdrop-blur">
+        {
+          [
+            "Click a region",
+            "Click a state",
+            "Click a city dot or pick from the list",
+            `Customers in ${p.activeCity ?? ""}`,
+          ][p.level]
+        }
+      </div>
+    </div>
+  );
+}

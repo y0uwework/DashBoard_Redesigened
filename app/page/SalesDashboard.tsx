@@ -5,6 +5,7 @@ import SalesOrders from "@/components/SalesDashboard/SalesOrders";
 import KpiRow2 from "@/components/SalesDashboard/KpiRow2";
 import SalesByCategory from "@/components/SalesDashboard/SalesByCategory";
 import RegionalSales from "@/components/SalesDashboard/RegionalSales";
+import { buildMockRegionalSales } from "@/components/SalesDashboard/mock";
 import MonthlySales from "@/components/SalesDashboard/MonthlySales";
 import MyTeam from "@/components/SalesDashboard/MyTeam";
 import Header from "@/components/layout/Header";
@@ -23,7 +24,7 @@ export default function DashboardNew() {
             <KpiRow2 />
             <SalesByCategory />
             <section className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-              <RegionalSales />
+              <RegionalSales data={buildMockRegionalSales()} />
               <MonthlySales />
             </section>
             <MyTeam
