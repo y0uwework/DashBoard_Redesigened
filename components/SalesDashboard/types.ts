@@ -69,6 +69,7 @@ export interface IndiaMapProps {
   onCity: (c: string) => void;
   onBack?: () => void;
   initialView?: "grid" | "map";
+  fillGrid?: boolean;
 }
 
 // ---- RegionalSales types ----

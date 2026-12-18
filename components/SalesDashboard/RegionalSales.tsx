@@ -297,7 +297,7 @@ export default function RegionalSales({
     <>
       {/* compact in-flow card: map only, no right-side data by default */}
       {/* <div> */}
-        <IndiaMap {...mapProps} onBack={() => (level > 0 ? go(path.slice(0, -1)) : undefined)} />
+        <IndiaMap {...mapProps} fillGrid onBack={() => (level > 0 ? go(path.slice(0, -1)) : undefined)} />
       {/* </div> */}
 
       {/* expanded overlay: map + right-side data, high z-index, no page deformation */}

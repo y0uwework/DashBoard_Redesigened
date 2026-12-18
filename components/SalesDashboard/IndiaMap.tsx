@@ -305,13 +305,13 @@ export default function IndiaMap(p: Props) {
       </div>
 
       {view === "grid" ? (
-        <div className="absolute inset-0 overflow-auto px-3 pb-3 pt-14">
+        <div className={`absolute inset-0 px-3 pb-3 pt-14 ${p.fillGrid ? "flex flex-col overflow-auto" : "overflow-auto"}`}>
           {gridItems.length === 0 ? (
             <div className="flex h-full items-center justify-center text-sm text-ink-500">
               No data
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className={`grid gap-3 ${p.fillGrid ? "flex-1 grid-cols-2 auto-rows-fr" : "grid-cols-2 sm:grid-cols-3"}`}>
               {gridItems.map((item) => (
                 <button
                   key={item.name}
