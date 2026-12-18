@@ -23,7 +23,7 @@ export default function DashboardNew() {
             </section>
             <KpiRow2 />
             <SalesByCategory />
-            <section className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <section className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
               <RegionalSales data={buildMockRegionalSales()} />
               <MonthlySales />
             </section>
