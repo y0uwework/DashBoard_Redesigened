@@ -1,0 +1,50 @@
+"use client";
+
+import SalesPerformance from "@/components/SalesDashboard/SalesPerformance";
+import SalesOrders from "@/components/SalesDashboard/SalesOrders";
+import KpiRow2 from "@/components/SalesDashboard/KpiRow2";
+import SalesByCategory from "@/components/SalesDashboard/SalesByCategory";
+import RegionalSales from "@/components/SalesDashboard/RegionalSales";
+import MonthlySales from "@/components/SalesDashboard/MonthlySales";
+import MyTeam from "@/components/SalesDashboard/MyTeam";
+import Header from "@/components/layout/Header";
+
+export default function DashboardNew() {
+  return (
+    <>
+      <div className="mx-auto w-full rounded-3xl border  border-white/70 bg-white/70 backdrop-blur-xl shadow-2xl shadow-black/10 overflow-hidden flex">
+        <div className="flex-1 min-w-0 flex flex-col">
+          <Header />
+          <main className="m-3 mt-0 space-y-4">
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <SalesPerformance />
+              <SalesOrders />
+            </section>
+            <KpiRow2 />
+            <SalesByCategory />
+            <section className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+              <RegionalSales />
+              <MonthlySales />
+            </section>
+            <MyTeam
+              team={[
+                {
+                  segment: "SuperAdmin",
+                  tier: "TOP LEVEL",
+                  location: "Uttarakhand - H…",
+                  prevMonth: "₹11,079.51 Lacs",
+                  curMonth: "₹8,956.84 Lacs",
+                  targetNov: "40,645.00",
+                  fy: "₹1,07,024.70 Lacs",
+                  targetFy: "487,730.00",
+                  mnAchvd: "22.0%",
+                  fyAchvd: "21.9%",
+                },
+              ]}
+            />
+          </main>
+        </div>
+      </div>
+    </>
+  );
+}

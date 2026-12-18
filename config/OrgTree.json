@@ -1,0 +1,296 @@
+{
+  "segment": "SuperAdmin",
+  "tier": "TOP LEVEL",
+  "location": "Uttarakhand - H…",
+  "prevMonth": "₹11,079.51 Lacs",
+  "curMonth": "₹8,956.84 Lacs",
+  "targetNov": "40,645.00",
+  "fy": "₹1,07,024.70 Lacs",
+  "targetFy": "487,730.00",
+  "mnAchvd": "22.0%",
+  "fyAchvd": "21.9%",
+  "children": [
+    {
+      "segment": "North Zone",
+      "tier": "ZONE",
+      "location": "Delhi NCR",
+      "prevMonth": "₹2,450.10 Lacs",
+      "curMonth": "₹2,100.40 Lacs",
+      "targetNov": "9,500.00",
+      "fy": "₹24,500.00 Lacs",
+      "targetFy": "110,000.00",
+      "mnAchvd": "22.1%",
+      "fyAchvd": "22.3%",
+      "children": [
+        {
+          "segment": "Delhi Region",
+          "tier": "REGION",
+          "location": "Delhi",
+          "prevMonth": "₹1,200.00 Lacs",
+          "curMonth": "₹1,050.00 Lacs",
+          "targetNov": "4,500.00",
+          "fy": "₹12,000.00 Lacs",
+          "targetFy": "52,000.00",
+          "mnAchvd": "23.3%",
+          "fyAchvd": "23.1%",
+          "children": [
+            {
+              "segment": "Delhi Central",
+              "tier": "TERRITORY",
+              "location": "Connaught Place",
+              "prevMonth": "₹600.00 Lacs",
+              "curMonth": "₹520.00 Lacs",
+              "targetNov": "2,200.00",
+              "fy": "₹6,000.00 Lacs",
+              "targetFy": "26,000.00",
+              "mnAchvd": "23.6%",
+              "fyAchvd": "23.1%",
+              "children": []
+            },
+            {
+              "segment": "Delhi South",
+              "tier": "TERRITORY",
+              "location": "Saket",
+              "prevMonth": "₹600.00 Lacs",
+              "curMonth": "₹530.00 Lacs",
+              "targetNov": "2,300.00",
+              "fy": "₹6,000.00 Lacs",
+              "targetFy": "26,000.00",
+              "mnAchvd": "23.0%",
+              "fyAchvd": "23.1%",
+              "children": []
+            }
+          ]
+        },
+        {
+          "segment": "Punjab Region",
+          "tier": "REGION",
+          "location": "Chandigarh",
+          "prevMonth": "₹1,250.10 Lacs",
+          "curMonth": "₹1,050.40 Lacs",
+          "targetNov": "5,000.00",
+          "fy": "₹12,500.00 Lacs",
+          "targetFy": "58,000.00",
+          "mnAchvd": "21.0%",
+          "fyAchvd": "21.6%",
+          "children": []
+        }
+      ]
+    },
+    {
+      "segment": "South Zone",
+      "tier": "ZONE",
+      "location": "Bengaluru",
+      "prevMonth": "₹2,300.20 Lacs",
+      "curMonth": "₹1,950.30 Lacs",
+      "targetNov": "8,800.00",
+      "fy": "₹23,000.00 Lacs",
+      "targetFy": "105,000.00",
+      "mnAchvd": "22.2%",
+      "fyAchvd": "21.9%",
+      "children": [
+        {
+          "segment": "Karnataka Region",
+          "tier": "REGION",
+          "location": "Bengaluru",
+          "prevMonth": "₹1,300.20 Lacs",
+          "curMonth": "₹1,100.30 Lacs",
+          "targetNov": "5,000.00",
+          "fy": "₹13,000.00 Lacs",
+          "targetFy": "60,000.00",
+          "mnAchvd": "22.0%",
+          "fyAchvd": "21.7%",
+          "children": [
+            {
+              "segment": "Bengaluru Urban",
+              "tier": "TERRITORY",
+              "location": "Bengaluru",
+              "prevMonth": "₹700.20 Lacs",
+              "curMonth": "₹590.30 Lacs",
+              "targetNov": "2,600.00",
+              "fy": "₹7,000.00 Lacs",
+              "targetFy": "32,000.00",
+              "mnAchvd": "22.7%",
+              "fyAchvd": "21.9%",
+              "children": []
+            }
+          ]
+        },
+        {
+          "segment": "Tamil Nadu Region",
+          "tier": "REGION",
+          "location": "Chennai",
+          "prevMonth": "₹1,000.00 Lacs",
+          "curMonth": "₹850.00 Lacs",
+          "targetNov": "3,800.00",
+          "fy": "₹10,000.00 Lacs",
+          "targetFy": "45,000.00",
+          "mnAchvd": "22.4%",
+          "fyAchvd": "22.2%",
+          "children": []
+        }
+      ]
+    },
+    {
+      "segment": "East Zone",
+      "tier": "ZONE",
+      "location": "Kolkata",
+      "prevMonth": "₹1,800.30 Lacs",
+      "curMonth": "₹1,500.20 Lacs",
+      "targetNov": "7,200.00",
+      "fy": "₹18,000.00 Lacs",
+      "targetFy": "82,000.00",
+      "mnAchvd": "20.8%",
+      "fyAchvd": "22.0%",
+      "children": [
+        {
+          "segment": "West Bengal Region",
+          "tier": "REGION",
+          "location": "Kolkata",
+          "prevMonth": "₹1,000.30 Lacs",
+          "curMonth": "₹850.20 Lacs",
+          "targetNov": "4,000.00",
+          "fy": "₹10,000.00 Lacs",
+          "targetFy": "46,000.00",
+          "mnAchvd": "21.3%",
+          "fyAchvd": "21.7%",
+          "children": []
+        },
+        {
+          "segment": "Bihar Region",
+          "tier": "REGION",
+          "location": "Patna",
+          "prevMonth": "₹800.00 Lacs",
+          "curMonth": "₹650.00 Lacs",
+          "targetNov": "3,200.00",
+          "fy": "₹8,000.00 Lacs",
+          "targetFy": "36,000.00",
+          "mnAchvd": "20.3%",
+          "fyAchvd": "22.2%",
+          "children": []
+        }
+      ]
+    },
+    {
+      "segment": "West Zone",
+      "tier": "ZONE",
+      "location": "Mumbai",
+      "prevMonth": "₹2,600.40 Lacs",
+      "curMonth": "₹2,200.30 Lacs",
+      "targetNov": "9,800.00",
+      "fy": "₹26,000.00 Lacs",
+      "targetFy": "118,000.00",
+      "mnAchvd": "22.4%",
+      "fyAchvd": "22.0%",
+      "children": [
+        {
+          "segment": "Maharashtra Region",
+          "tier": "REGION",
+          "location": "Mumbai",
+          "prevMonth": "₹1,600.40 Lacs",
+          "curMonth": "₹1,350.30 Lacs",
+          "targetNov": "6,000.00",
+          "fy": "₹16,000.00 Lacs",
+          "targetFy": "72,000.00",
+          "mnAchvd": "22.5%",
+          "fyAchvd": "22.2%",
+          "children": [
+            {
+              "segment": "Mumbai Metro",
+              "tier": "TERRITORY",
+              "location": "Mumbai",
+              "prevMonth": "₹900.40 Lacs",
+              "curMonth": "₹760.30 Lacs",
+              "targetNov": "3,300.00",
+              "fy": "₹9,000.00 Lacs",
+              "targetFy": "40,000.00",
+              "mnAchvd": "23.0%",
+              "fyAchvd": "22.5%",
+              "children": []
+            },
+            {
+              "segment": "Pune Territory",
+              "tier": "TERRITORY",
+              "location": "Pune",
+              "prevMonth": "₹700.00 Lacs",
+              "curMonth": "₹590.00 Lacs",
+              "targetNov": "2,700.00",
+              "fy": "₹7,000.00 Lacs",
+              "targetFy": "32,000.00",
+              "mnAchvd": "21.9%",
+              "fyAchvd": "21.9%",
+              "children": []
+            }
+          ]
+        },
+        {
+          "segment": "Gujarat Region",
+          "tier": "REGION",
+          "location": "Ahmedabad",
+          "prevMonth": "₹1,000.00 Lacs",
+          "curMonth": "₹850.00 Lacs",
+          "targetNov": "3,800.00",
+          "fy": "₹10,000.00 Lacs",
+          "targetFy": "46,000.00",
+          "mnAchvd": "22.4%",
+          "fyAchvd": "21.7%",
+          "children": []
+        }
+      ]
+    },
+    {
+      "segment": "Central Zone",
+      "tier": "ZONE",
+      "location": "Bhopal",
+      "prevMonth": "₹1,929.51 Lacs",
+      "curMonth": "₹1,656.84 Lacs",
+      "targetNov": "7,345.00",
+      "fy": "₹19,295.10 Lacs",
+      "targetFy": "87,730.00",
+      "mnAchvd": "22.6%",
+      "fyAchvd": "22.0%",
+      "children": [
+        {
+          "segment": "Madhya Pradesh Region",
+          "tier": "REGION",
+          "location": "Bhopal",
+          "prevMonth": "₹1,100.00 Lacs",
+          "curMonth": "₹950.00 Lacs",
+          "targetNov": "4,200.00",
+          "fy": "₹11,000.00 Lacs",
+          "targetFy": "50,000.00",
+          "mnAchvd": "22.6%",
+          "fyAchvd": "22.0%",
+          "children": []
+        },
+        {
+          "segment": "Uttar Pradesh Region",
+          "tier": "REGION",
+          "location": "Lucknow",
+          "prevMonth": "₹829.51 Lacs",
+          "curMonth": "₹706.84 Lacs",
+          "targetNov": "3,145.00",
+          "fy": "₹8,295.10 Lacs",
+          "targetFy": "37,730.00",
+          "mnAchvd": "22.5%",
+          "fyAchvd": "22.0%",
+          "children": [
+            {
+              "segment": "Lucknow Territory",
+              "tier": "TERRITORY",
+              "location": "Lucknow",
+              "prevMonth": "₹829.51 Lacs",
+              "curMonth": "₹706.84 Lacs",
+              "targetNov": "3,145.00",
+              "fy": "₹8,295.10 Lacs",
+              "targetFy": "37,730.00",
+              "mnAchvd": "22.5%",
+              "fyAchvd": "22.0%",
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

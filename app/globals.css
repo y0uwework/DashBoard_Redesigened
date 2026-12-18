@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* CRM portal visual language from the original standalone dashboard. */
+body { background: #fff; color: #0f0f1a; }
+.panel { border-color: #e5e7eb; border-radius: 1rem; background-color: #fff; box-shadow: 0 1px 3px rgba(15,15,26,.06); }
+.metric-card { border-color: rgba(255,255,255,.8); border-radius: 1rem; }
+.metric-card:nth-child(1) { background: linear-gradient(135deg,#fff7ed,#fffbeb 48%,#fff); }
+.metric-card:nth-child(2) { background: linear-gradient(135deg,#ede9fe,#f5f3ff 48%,#fff); }
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    background-color: #f7f5f2;
+    color: #1b1917;
+  }
+  :focus-visible {
+    outline: 2px solid #8f4207;
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #fbf1e6;
+    color: #8f4207;
+  }
+  * {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* legacy Edge */
+  }
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply relative rounded-2xl border border-line bg-surface shadow-card;
+  }
+  .metric-card {
+    @apply overflow-hidden;
+  }
+  .metric-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--metric-tone);
+  }
+  .accent-head {
+    position: relative;
+  }
+  .accent-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--section-tone, #a65318);
+  }
+  .panel-head {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3;
+  }
+  .panel-title {
+    @apply text-[13px] font-medium text-ink-900;
+  }
+  .meta {
+    @apply text-[11px] text-ink-500;
+  }
+  .num {
+    @apply tabular-nums;
+  }
+  .tabs-scroll {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
