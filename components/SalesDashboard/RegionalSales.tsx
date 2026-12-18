@@ -146,7 +146,6 @@ function Row({
 // main component
 export default function RegionalSales({
   data,
-  periodLabel = "Current Month",
 }: RegionalSalesProps) {
   const root = useMemo(() => buildTree(data), [data]);
   const [path, setPath] = useState<string[]>([]);
@@ -226,7 +225,6 @@ export default function RegionalSales({
   };
 
   const mapProps = {
-    periodLabel,
     level,
     activeRegion: path[0],
     activeState: path[1],
@@ -299,7 +297,7 @@ export default function RegionalSales({
     <>
       {/* compact in-flow card: map only, no right-side data by default */}
       {/* <div> */}
-        <IndiaMap {...mapProps} />
+        <IndiaMap {...mapProps} onBack={() => (level > 0 ? go(path.slice(0, -1)) : undefined)} />
       {/* </div> */}
 
       {/* expanded overlay: map + right-side data, high z-index, no page deformation */}
@@ -327,9 +325,6 @@ export default function RegionalSales({
                   <h2 className="text-xl font-semibold text-ink-900">Regional Sales</h2>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-600">
-                    {periodLabel}
-                  </span>
                   <button
                     onClick={close}
                     aria-label="Close"
@@ -342,7 +337,7 @@ export default function RegionalSales({
 
               <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-5">
                 <div className="min-h-0 lg:col-span-3">
-                  <IndiaMap {...mapProps} className="h-full" />
+                  <IndiaMap {...mapProps} className="h-full" onBack={() => level > 0 ? go(path.slice(0, -1)) : undefined} />
                 </div>
                 <div className="min-h-0 lg:col-span-2">{panel}</div>
               </div>

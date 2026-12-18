@@ -67,6 +67,8 @@ export interface IndiaMapProps {
   onRegion: (r: string) => void;
   onState: (s: string) => void;
   onCity: (c: string) => void;
+  onBack?: () => void;
+  initialView?: "grid" | "map";
 }
 
 // ---- RegionalSales types ----
@@ -92,7 +94,6 @@ export interface RegionalSalesRowProps {
 
 export interface RegionalSalesProps {
   data: RegionSales[];
-  periodLabel?: string;
 }
 
 // ---- MyTeam types ----

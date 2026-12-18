@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, LayoutGrid, Map as MapIcon } from "lucide-react";
 import rawMap from "@/config/india-map.json";
 import { ISLAND_STATES } from "@/config/india-cities.config";
 import type { IndiaMapData, StateInfo, CityDot, IndiaMapProps } from "./types";
@@ -28,6 +29,7 @@ export default function IndiaMap(p: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const [tip, setTip] = useState({ x: 0, y: 0 });
   const [tick, setTick] = useState(0);
+  const [view, setView] = useState<"grid" | "map">(p.initialView ?? "grid");
 
   useEffect(() => {
     const onResize = () => setTick((t) => t + 1);
@@ -37,6 +39,7 @@ export default function IndiaMap(p: Props) {
 
   // ── zoom to the active region / state ──
   useEffect(() => {
+    if (view !== "map") return;
     const svg = svgRef.current;
     if (!svg) return;
     const known = Object.keys(p.stateInfo);
@@ -91,7 +94,7 @@ export default function IndiaMap(p: Props) {
     };
     raf.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf.current);
-  }, [p.level, p.activeRegion, p.activeState, p.stateInfo, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [p.level, p.activeRegion, p.activeState, p.stateInfo, tick, view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── per-state paint ──
   const paint = (name: string) => {
@@ -198,158 +201,276 @@ export default function IndiaMap(p: Props) {
 
   const maxCity = Math.max(1, ...p.cities.map((c) => c.total));
 
+  // ── grid (cards) view data ──
+  const gridItems = useMemo(() => {
+    if (p.level === 0) {
+      return Object.keys(p.regionTotals)
+        .map((r) => {
+          const info = Object.values(p.stateInfo).find((i) => i.region === r);
+          return {
+            name: r,
+            total: p.regionTotals[r],
+            color: info?.color ?? "#4f46e5",
+            onClick: () => p.onRegion(r),
+          };
+        })
+        .sort((a, b) => b.total - a.total);
+    }
+    if (p.level === 1) {
+      return Object.entries(p.stateInfo)
+        .filter(([, i]) => i.region === p.activeRegion)
+        .map(([name, i]) => ({
+          name,
+          total: i.total,
+          color: i.color,
+          onClick: () => p.onState(name),
+        }))
+        .sort((a, b) => b.total - a.total);
+    }
+    if (p.level === 2) {
+      return p.cities
+        .map((c) => ({
+          name: c.name,
+          total: c.total,
+          color: c.color,
+          onClick: () => p.onCity(c.name),
+        }))
+        .sort((a, b) => b.total - a.total);
+    }
+    return [];
+  }, [
+    p.level,
+    p.regionTotals,
+    p.stateInfo,
+    p.activeRegion,
+    p.cities,
+    p.onRegion,
+    p.onState,
+    p.onCity,
+  ]);
+
   return (
-    <div className={`relative overflow-hidden rounded-xl border border-line bg-gradient-to-br from-brand-100/60 to-white ${p.className ?? "h-[420px] sm:h-[520px]"}`}>
-      <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
-        <h2 className="text-sm font-semibold text-ink-900 sm:text-base">Regional Sales</h2>
-        {/* {p.periodLabel && (
+    <div
+      className={`relative overflow-hidden rounded-xl border border-line bg-gradient-to-br from-brand-100/60 to-white ${p.className ?? "h-[420px] sm:h-[520px]"}`}
+    >
+      {/* top-left header with title */}
+      <div className="absolute left-3 top-3 z-20 flex items-center gap-2">
+        <h2 className="text-sm font-semibold text-ink-900 sm:text-base">
+          Regional Sales
+        </h2>
+        {view === "grid" && p.level > 0 && p.onBack && (
+          <button
+            type="button"
+            onClick={p.onBack}
+            aria-label="Back"
+            className="flex size-7 items-center justify-center rounded-md border border-line bg-white/80 text-ink-500 backdrop-blur transition hover:bg-brand-100/50 hover:text-brand-600"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+        )}
+        {p.periodLabel && (
           <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-600">
             {p.periodLabel}
           </span>
-        )} */}
-      </div>
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${MAP.w} ${MAP.h}`}
-        preserveAspectRatio="xMidYMid meet"
-        className="size-full"
-      >
-        <g>
-          {Object.entries(MAP.s).map(([name, s]) => {
-            const { fill, opacity, clickable } = paint(name);
-            const selected = p.level >= 2 && name === p.activeState;
-            return (
-              <path
-                key={name}
-                ref={(el) => {
-                  pathRefs.current[name] = el;
-                }}
-                d={s.d}
-                style={{
-                  fill,
-                  opacity,
-                  cursor: clickable ? "pointer" : "default",
-                }}
-                className={`stroke-white transition-[fill,opacity,filter] duration-500 [stroke-linejoin:round] [vector-effect:non-scaling-stroke] ${
-                  selected ? "!stroke-ink-900 stroke-[1.6]" : "stroke-1"
-                } ${lit.has(name) ? "[filter:brightness(.86)_saturate(1.2)]" : ""}`}
-                onMouseEnter={() => setHover(name)}
-                onMouseMove={(e) => {
-                  const b = svgRef.current!.getBoundingClientRect();
-                  setTip({
-                    x: Math.min(e.clientX - b.left + 14, b.width - 160),
-                    y: e.clientY - b.top + 14,
-                  });
-                }}
-                onMouseLeave={() => setHover(null)}
-                onClick={() => onClick(name)}
-              />
-            );
-          })}
-        </g>
-
-        {/* city dots (state selected) */}
-        {ready && p.level >= 2 && (
-          <g>
-            {p.cities.map((c) => {
-              const [x, y] = project(c.lat, c.lng);
-              const r = (vw / 120) * (0.8 + (0.9 * c.total) / maxCity);
-              const active = c.name === p.activeCity,
-                hot = c.name === p.highlightCity;
-              return (
-                <g
-                  key={c.name}
-                  className="cursor-pointer"
-                  onClick={() => p.onCity(c.name)}
-                >
-                  {(active || hot) && (
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={r * 2.4}
-                      fill={c.color}
-                      opacity={0.25}
-                      className="animate-ping [transform-box:fill-box] [transform-origin:center]"
-                    />
-                  )}
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r={r}
-                    fill={active ? "#0f172a" : "#fff"}
-                    stroke={active ? "#fff" : "#0f172a"}
-                    strokeWidth={r * 0.35}
-                  />
-                  <text
-                    x={x}
-                    y={y - r * 1.8}
-                    textAnchor="middle"
-                    fontSize={vw / 62}
-                    fontWeight={600}
-                    className="pointer-events-none fill-ink-900 [paint-order:stroke]"
-                    stroke="#fff"
-                    strokeWidth={vw / 240}
-                    strokeLinejoin="round"
-                  >
-                    {c.name}
-                  </text>
-                </g>
-              );
-            })}
-          </g>
         )}
-
-        {/* labels */}
-        <g className="pointer-events-none">
-          {labels.map((l) => (
-            <text
-              key={l.t}
-              x={l.x}
-              y={l.y}
-              textAnchor="middle"
-              fontSize={l.fs}
-              fontWeight={600}
-              className="fill-ink-900 [paint-order:stroke]"
-              stroke="#fff"
-              strokeWidth={l.fs * 0.28}
-              strokeLinejoin="round"
-            >
-              {l.t}
-              {l.sub && (
-                <tspan
-                  x={l.x}
-                  dy={l.fs * 1.2}
-                  fontWeight={500}
-                  className="fill-ink-500"
-                >
-                  {l.sub}
-                </tspan>
-              )}
-            </text>
-          ))}
-        </g>
-      </svg>
-
-      {hover && tipText && (
-        <div
-          className="pointer-events-none absolute rounded-lg bg-ink-900 px-2.5 py-1.5 text-xs text-white shadow-lg"
-          style={{ left: tip.x, top: tip.y }}
+      </div>
+      {/* top-right grid / map toggle */}
+      <div className="absolute right-3 top-3 z-20 flex items-center rounded-lg border border-line bg-white/80 p-0.5 backdrop-blur">
+        <button
+          type="button"
+          onClick={() => setView("grid")}
+          aria-label="Grid view"
+          aria-pressed={view === "grid"}
+          className={`flex size-7 items-center justify-center rounded-md transition ${
+            view === "grid"
+              ? "bg-brand-100 text-brand-600"
+              : "text-ink-500 hover:bg-brand-100/50 hover:text-brand-600"
+          }`}
         >
-          <b>{tipText.t}</b>
-          <div className="text-white/70">{tipText.s}</div>
-        </div>
-      )}
+          <LayoutGrid className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("map")}
+          aria-label="Map view"
+          aria-pressed={view === "map"}
+          className={`flex size-7 items-center justify-center rounded-md transition ${
+            view === "map"
+              ? "bg-brand-100 text-brand-600"
+              : "text-ink-500 hover:bg-brand-100/50 hover:text-brand-600"
+          }`}
+        >
+          <MapIcon className="size-4" />
+        </button>
+      </div>
 
-      {/* <div className="absolute bottom-3 left-3 rounded-md bg-white/80 px-2 py-1 text-[11px] text-ink-500 backdrop-blur">
-        {
-          [
-            "Click a region",
-            "Click a state", 
-            "Click a city dot or pick from the list",
-            `Customers in ${p.activeCity ?? ""}`,
-          ][p.level]
-        }
-      </div> */}
+      {view === "grid" ? (
+        <div className="absolute inset-0 overflow-auto px-3 pb-3 pt-14">
+          {gridItems.length === 0 ? (
+            <div className="flex h-full items-center justify-center text-sm text-ink-500">
+              No data
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {gridItems.map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={item.onClick}
+                  className="flex flex-col gap-1 rounded-xl border border-line bg-white p-3 text-left shadow-sm transition hover:border-brand-300 hover:bg-brand-50"
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ background: item.color }}
+                    />
+                    <span className="truncate text-sm font-medium text-ink-900">
+                      {item.name}
+                    </span>
+                  </div>
+                  <span className="text-base font-semibold text-ink-900">
+                    {p.format(item.total)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          <svg
+            ref={svgRef}
+            viewBox={`0 0 ${MAP.w} ${MAP.h}`}
+            preserveAspectRatio="xMidYMid meet"
+            className="size-full"
+          >
+            <g>
+              {Object.entries(MAP.s).map(([name, s]) => {
+                const { fill, opacity, clickable } = paint(name);
+                const selected = p.level >= 2 && name === p.activeState;
+                return (
+                  <path
+                    key={name}
+                    ref={(el) => {
+                      pathRefs.current[name] = el;
+                    }}
+                    d={s.d}
+                    style={{
+                      fill,
+                      opacity,
+                      cursor: clickable ? "pointer" : "default",
+                    }}
+                    className={`stroke-white transition-[fill,opacity,filter] duration-500 [stroke-linejoin:round] [vector-effect:non-scaling-stroke] ${
+                      selected ? "!stroke-ink-900 stroke-[1.6]" : "stroke-1"
+                    } ${lit.has(name) ? "[filter:brightness(.86)_saturate(1.2)]" : ""}`}
+                    onMouseEnter={() => setHover(name)}
+                    onMouseMove={(e) => {
+                      const b = svgRef.current!.getBoundingClientRect();
+                      setTip({
+                        x: Math.min(e.clientX - b.left + 14, b.width - 160),
+                        y: e.clientY - b.top + 14,
+                      });
+                    }}
+                    onMouseLeave={() => setHover(null)}
+                    onClick={() => onClick(name)}
+                  />
+                );
+              })}
+            </g>
+
+            {/* city dots (state selected) */}
+            {ready && p.level >= 2 && (
+              <g>
+                {p.cities.map((c) => {
+                  const [x, y] = project(c.lat, c.lng);
+                  const r = (vw / 120) * (0.8 + (0.9 * c.total) / maxCity);
+                  const active = c.name === p.activeCity,
+                    hot = c.name === p.highlightCity;
+                  return (
+                    <g
+                      key={c.name}
+                      className="cursor-pointer"
+                      onClick={() => p.onCity(c.name)}
+                    >
+                      {(active || hot) && (
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={r * 2.4}
+                          fill={c.color}
+                          opacity={0.25}
+                          className="animate-ping [transform-box:fill-box] [transform-origin:center]"
+                        />
+                      )}
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r={r}
+                        fill={active ? "#0f172a" : "#fff"}
+                        stroke={active ? "#fff" : "#0f172a"}
+                        strokeWidth={r * 0.35}
+                      />
+                      <text
+                        x={x}
+                        y={y - r * 1.8}
+                        textAnchor="middle"
+                        fontSize={vw / 62}
+                        fontWeight={600}
+                        className="pointer-events-none fill-ink-900 [paint-order:stroke]"
+                        stroke="#fff"
+                        strokeWidth={vw / 240}
+                        strokeLinejoin="round"
+                      >
+                        {c.name}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+
+            {/* labels */}
+            <g className="pointer-events-none">
+              {labels.map((l) => (
+                <text
+                  key={l.t}
+                  x={l.x}
+                  y={l.y}
+                  textAnchor="middle"
+                  fontSize={l.fs}
+                  fontWeight={600}
+                  className="fill-ink-900 [paint-order:stroke]"
+                  stroke="#fff"
+                  strokeWidth={l.fs * 0.28}
+                  strokeLinejoin="round"
+                >
+                  {l.t}
+                  {l.sub && (
+                    <tspan
+                      x={l.x}
+                      dy={l.fs * 1.2}
+                      fontWeight={500}
+                      className="fill-ink-500"
+                    >
+                      {l.sub}
+                    </tspan>
+                  )}
+                </text>
+              ))}
+            </g>
+          </svg>
+
+          {hover && tipText && (
+            <div
+              className="pointer-events-none absolute rounded-lg bg-ink-900 px-2.5 py-1.5 text-xs text-white shadow-lg"
+              style={{ left: tip.x, top: tip.y }}
+            >
+              <b>{tipText.t}</b>
+              <div className="text-white/70">{tipText.s}</div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
