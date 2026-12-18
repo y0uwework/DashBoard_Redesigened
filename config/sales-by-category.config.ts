@@ -31,10 +31,16 @@ export const SALES_DATA: Category[] = [
           { name: "3 core flat cable", m: 2.5, fy: 15 },
         ],
       },
+      { name: "HRFR", products: [{ name: "HRFR", m: 4.0, fy: 30 }] },
+      { name: "FRLSGH", products: [{ name: "FRLSGH", m: 3.5, fy: 26 }] },
+      { name: "FR", products: [{ name: "FR", m: 2.8, fy: 21 }] },
+      { name: "VIR", products: [{ name: "VIR", m: 2.1, fy: 16 }] },
+      { name: "CTS", products: [{ name: "CTS", m: 1.9, fy: 14 }] },
+      { name: "Miscellaneous", products: [] },
     ],
   },
   {
-    name: "Aluminum",
+    name: "Aluminium",
     groups: [
       {
         name: "HT wires",
@@ -52,6 +58,7 @@ export const SALES_DATA: Category[] = [
           { name: "Single core aluminium", m: 5.2, fy: 38 },
         ],
       },
+      { name: "Miscellaneous", products: [] },
     ],
   },
   {
@@ -78,6 +85,54 @@ export const SALES_DATA: Category[] = [
           { name: "Modular switches", m: 3.6, fy: 26 },
           { name: "MCB", m: 2.8, fy: 21 },
           { name: "Distribution board", m: 1.0, fy: 7 },
+        ],
+      },
+      {
+        name: "PVC Insulation tape",
+        products: [{ name: "PVC insulation tape", m: 1.5, fy: 11 }],
+      },
+      {
+        name: "Switch and Accessories",
+        products: [{ name: "Switch accessory", m: 1.2, fy: 9 }],
+      },
+      {
+        name: "Switchgears",
+        products: [{ name: "Switchgear", m: 2.0, fy: 15 }],
+      },
+    ],
+  },
+  { name: "Packing Material", groups: [] },
+  { name: "Repair and Maintenance", groups: [] },
+  {
+    name: "PROJECT",
+    groups: [
+      { name: "HT wire", products: [{ name: "HT wire", m: 6.0, fy: 45 }] },
+      {
+        name: "Project Sales",
+        products: [
+          { name: "Flexi TUF", m: 5.0, fy: 37 },
+          { name: "HRFR HT Cable", m: 4.2, fy: 31 },
+          { name: "LT cable", m: 3.8, fy: 28 },
+          { name: "Ultrasafe", m: 3.1, fy: 23 },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Trade Sales",
+    groups: [
+      {
+        name: "Trade Sales",
+        products: [
+          { name: "Alluminium", m: 4.5, fy: 34 },
+          { name: "Automotive Wire", m: 3.9, fy: 29 },
+          { name: "Comnunication Wire", m: 3.2, fy: 24 },
+          { name: "Flexi Tuf", m: 2.8, fy: 21 },
+          { name: "Housing Wire", m: 2.5, fy: 19 },
+          { name: "Multicore", m: 2.1, fy: 16 },
+          { name: "Solar Cable", m: 1.9, fy: 14 },
+          { name: "Suber Sebil", m: 1.6, fy: 12 },
+          { name: "Ultra Safe", m: 1.4, fy: 10 },
         ],
       },
     ],
