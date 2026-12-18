@@ -2,6 +2,11 @@
 // the component rolls customers -> city -> state -> region up itself.
 
 import type { TreeNodeBase } from "@/components/tree/collapsible-tree-table";
+import type {
+  Product as SalesByCategoryProduct,
+  Group as SalesByCategoryGroup,
+  Category as SalesByCategoryCategory,
+} from "@/config/sales-by-category.config";
 
 export interface Customer {
   id: string;
@@ -130,4 +135,19 @@ export interface TeamNode extends TreeNodeBase {
   mnAchvd: string;
   fyAchvd: string;
   children?: TeamNode[];
+}
+
+// ---- SalesByCategory types ----
+export type Product = SalesByCategoryProduct;
+export type Group = SalesByCategoryGroup;
+export type Category = SalesByCategoryCategory;
+export type GroupV = Group & { m: number; fy: number };
+export type CategoryV = {
+  name: string;
+  groups: GroupV[];
+  m: number;
+  fy: number;
+};
+export interface SalesByCategoryProps {
+  data?: Category[];
 }
