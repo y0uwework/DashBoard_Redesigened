@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, LayoutGrid, Map as MapIcon } from "lucide-react";
 import rawMap from "@/config/india-map.json";
+import rawCityMap from "@/config/india-city-map.json";
 import { ISLAND_STATES } from "@/config/india-cities.config";
 import type { IndiaMapData, StateInfo, CityDot, IndiaMapProps } from "./types";
 
@@ -11,6 +12,7 @@ export type { StateInfo, CityDot } from "./types";
 type Props = IndiaMapProps;
 
 const MAP = rawMap as unknown as IndiaMapData;
+const CITY_MAP = ((rawCityMap as unknown as { s: Record<string, { d: string; c: number[] | null }> }).s ?? {}) as Record<string, { d: string; c: [number, number] | null }>;
 const GREY = "#eceef3";
 
 const project = (lat: number, lng: number): [number, number] => {
@@ -389,14 +391,47 @@ export default function IndiaMap(p: Props) {
               })}
             </g>
 
-            {/* city dots (state selected) */}
+            {/* city shapes / dots (state selected) */}
             {ready && p.level >= 2 && (
               <g>
                 {p.cities.map((c) => {
-                  const [x, y] = project(c.lat, c.lng);
-                  const r = (vw / 120) * (0.8 + (0.9 * c.total) / maxCity);
+                  const boundary = CITY_MAP[c.name];
                   const active = c.name === p.activeCity,
                     hot = c.name === p.highlightCity;
+                  if (boundary) {
+                    const [cx, cy] = boundary.c ?? project(c.lat, c.lng);
+                    return (
+                      <g
+                        key={c.name}
+                        className="cursor-pointer"
+                        onClick={() => p.onCity(c.name)}
+                      >
+                        <path
+                          d={boundary.d}
+                          fill={active ? "#0f172a" : c.color}
+                          fillOpacity={active ? 0.85 : hot ? 0.75 : 0.45}
+                          stroke={active ? "#fff" : "#0f172a"}
+                          strokeWidth={1.2}
+                          className="transition-[fill,fill-opacity,stroke] duration-300"
+                        />
+                        <text
+                          x={cx}
+                          y={cy}
+                          textAnchor="middle"
+                          fontSize={vw / 62}
+                          fontWeight={600}
+                          className="pointer-events-none fill-ink-900 [paint-order:stroke]"
+                          stroke="#fff"
+                          strokeWidth={vw / 240}
+                          strokeLinejoin="round"
+                        >
+                          {c.name}
+                        </text>
+                      </g>
+                    );
+                  }
+                  const [x, y] = project(c.lat, c.lng);
+                  const r = (vw / 120) * (0.8 + (0.9 * c.total) / maxCity);
                   return (
                     <g
                       key={c.name}
