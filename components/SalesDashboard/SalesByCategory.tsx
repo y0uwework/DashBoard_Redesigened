@@ -75,7 +75,7 @@ export default function SalesByCategory({
     <section className="rounded-lg border border-line bg-white p-3">
       {/* Title bar */}
       <div className="mb-1 flex items-baseline justify-between px-1">
-        <h2 className="text-sm font-semibold text-ink-900">
+        <h2 className="text-sm font-semibold text-red-500">
           Sales by category
         </h2>
         <div className="flex items-center gap-3 text-[11px] text-ink-500">
