@@ -12,7 +12,11 @@ export type { StateInfo, CityDot } from "./types";
 type Props = IndiaMapProps;
 
 const MAP = rawMap as unknown as IndiaMapData;
-const CITY_MAP = ((rawCityMap as unknown as { s: Record<string, { d: string; c: number[] | null }> }).s ?? {}) as Record<string, { d: string; c: [number, number] | null }>;
+const CITY_MAP = ((
+  rawCityMap as unknown as {
+    s: Record<string, { d: string; c: number[] | null }>;
+  }
+).s ?? {}) as Record<string, { d: string; c: [number, number] | null }>;
 const GREY = "#eceef3";
 
 const project = (lat: number, lng: number): [number, number] => {
@@ -31,7 +35,9 @@ export default function IndiaMap(p: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const [tip, setTip] = useState({ x: 0, y: 0 });
   const [tick, setTick] = useState(0);
-  const [internalView, setInternalView] = useState<"grid" | "map">(p.initialView ?? "grid");
+  const [internalView, setInternalView] = useState<"grid" | "map">(
+    p.initialView ?? "grid",
+  );
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem("indiaMapView");
@@ -286,84 +292,70 @@ export default function IndiaMap(p: Props) {
 
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border border-line bg-gradient-to-br from-brand-100/60 to-white ${p.className ?? "h-[420px] sm:h-[520px]"}`}
+      className={`relative overflow-hidden rounded-xl border border-line bg-gradient-to-br from-brand-100/60 to-white min-h-[330px] ${p.className ?? (view === "map" ? "h-[420px] sm:h-[520px]" : "h-auto")}`}
     >
       {/* top-left header with title */}
-      <div className="absolute left-3 top-3 z-20 flex items-center gap-2">
-        <h2 className="text-sm font-semibold text-ink-900 sm:text-base">
-          Regional Sales
-        </h2>
-        {view === "grid" && p.level > 0 && p.onBack && (
+      <div className="absolute  top-2 z-20 flex items-center gap-2 pl-4 w-full justify-between px-2">
+        <span className="font-semibold text">Regional Sales</span>
+        <div className="z-20 flex items-center gap-1 rounded-lg border border-line bg-white/80 p-0.5 backdrop-blur">
           <button
             type="button"
-            onClick={p.onBack}
-            aria-label="Back"
-            className="flex size-7 items-center justify-center rounded-md border border-line bg-white/80 text-ink-500 backdrop-blur transition hover:bg-brand-100/50 hover:text-brand-600"
+            onClick={() => setView("grid")}
+            aria-label="Grid view"
+            aria-pressed={view === "grid"}
+            className={`flex size-7 items-center justify-center rounded-md transition ${
+              view === "grid"
+                ? "bg-brand-100 text-brand-600"
+                : "text-ink-500 hover:bg-brand-100/50 hover:text-brand-600"
+            }`}
           >
-            <ChevronLeft className="size-4" />
+            <LayoutGrid className="size-4" />
           </button>
-        )}
-        {p.periodLabel && (
-          <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-600">
-            {p.periodLabel}
-          </span>
-        )}
-      </div>
-      {/* top-right grid / map toggle */}
-      <div className="absolute right-3 top-3 z-20 flex items-center gap-2 rounded-lg border border-line bg-white/80 p-0.5 backdrop-blur">
-        <button
-          type="button"
-          onClick={() => setView("grid")}
-          aria-label="Grid view"
-          aria-pressed={view === "grid"}
-          className={`flex size-7 items-center justify-center rounded-md transition ${
-            view === "grid"
-              ? "bg-brand-100 text-brand-600"
-              : "text-ink-500 hover:bg-brand-100/50 hover:text-brand-600"
-          }`}
-        >
-          <LayoutGrid className="size-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setView("map")}
-          aria-label="Map view"
-          aria-pressed={view === "map"}
-          className={`flex size-7 items-center justify-center rounded-md transition ${
-            view === "map"
-              ? "bg-brand-100 text-brand-600"
-              : "text-ink-500 hover:bg-brand-100/50 hover:text-brand-600"
-          }`}
-        >
-          <MapIcon className="size-4" />
-        </button>
+          <button
+            type="button"
+            onClick={() => setView("map")}
+            aria-label="Map view"
+            aria-pressed={view === "map"}
+            className={`flex size-7 items-center justify-center rounded-md transition ${
+              view === "map"
+                ? "bg-brand-100 text-brand-600"
+                : "text-ink-500 hover:bg-brand-100/50 hover:text-brand-600"
+            }`}
+          >
+            <MapIcon className="size-4" />
+          </button>
+        </div>
       </div>
 
       {view === "grid" ? (
-        <div className={`absolute inset-0 px-3 pb-3 pt-14 ${p.fillGrid ? "flex flex-col overflow-auto" : "overflow-auto"}`}>
+        <div
+          className={`${view === "grid" ? "relative" : "absolute inset-0"} px-2 pb-2 pt-10 ${p.fillGrid ? "flex flex-col overflow-auto" : "overflow-auto"}`}
+        >
           {gridItems.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-sm text-ink-500">
+            <div className="flex h-full items-center justify-center text-xs text-ink-500">
               No data
             </div>
           ) : (
-            <div className={`grid gap-3 ${p.fillGrid ? "flex-1 grid-cols-2 auto-rows-fr" : "grid-cols-2 sm:grid-cols-3"}`}>
+            <div
+              className={`grid gap-2 mt-4 ${p.fillGrid ? "grid-cols-2 auto-rows-min" : "grid-cols-2 sm:grid-cols-3"}`}
+            >
               {gridItems.map((item) => (
                 <button
                   key={item.name}
                   type="button"
                   onClick={item.onClick}
-                  className={`flex flex-col gap-1 rounded-xl border border-line bg-white p-3 text-left shadow-sm transition hover:border-brand-300 hover:bg-brand-50 ${item.fullWidth ? "col-span-full" : ""}`}
+                  className={`flex flex-col gap-0.5 rounded-lg border border-line bg-white p-2 text-left shadow-sm transition hover:border-brand-300 hover:bg-brand-50 ${item.fullWidth ? "col-span-full" : ""}`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <span
-                      className="size-2.5 shrink-0 rounded-full"
+                      className="size-2 shrink-0 rounded-full"
                       style={{ background: item.color }}
                     />
-                    <span className="truncate text-sm font-medium text-ink-900">
+                    <span className="truncate text-xs font-medium text-ink-900">
                       {item.name}
                     </span>
                   </div>
-                  <span className="text-base font-semibold text-ink-900">
+                  <span className="text-sm font-semibold text-ink-900">
                     {p.format(item.total)}
                   </span>
                 </button>

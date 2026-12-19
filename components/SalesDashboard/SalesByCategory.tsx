@@ -2,11 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { SALES_DATA } from "@/config/sales-by-category.config";
-import type {
-  Category,
-  CategoryV,
-  SalesByCategoryProps,
-} from "./types";
+import type { Category, CategoryV, SalesByCategoryProps } from "./types";
 
 // Re-export types so existing imports from this module keep working.
 export type { Product, Group, Category } from "./types";
@@ -14,11 +10,11 @@ export { SALES_DATA };
 
 // Group colours are by position: 1st group is always blue, 2nd green, etc.
 const SEG = [
-  { bar: "bg-sky-200 text-sky-900", dot: "bg-sky-600" },
-  { bar: "bg-emerald-200 text-emerald-900", dot: "bg-emerald-600" },
-  { bar: "bg-amber-200 text-amber-900", dot: "bg-amber-600" },
-  { bar: "bg-violet-200 text-violet-900", dot: "bg-violet-600" },
-  { bar: "bg-slate-300 text-slate-900", dot: "bg-slate-600" },
+  { bar: "bg-sky-200 text-black", dot: "bg-sky-600" },
+  { bar: "bg-emerald-200 text-black", dot: "bg-emerald-600" },
+  { bar: "bg-amber-200 text-black", dot: "bg-amber-600" },
+  { bar: "bg-violet-200 text-black", dot: "bg-violet-600" },
+  { bar: "bg-slate-300 text-black", dot: "bg-slate-600" },
 ];
 
 const fmtM = new Intl.NumberFormat("en-IN", {
@@ -34,7 +30,6 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 const segLabel = (name: string, p: number) =>
   p >= 20 ? `${name} ${Math.round(p)}%` : p >= 10 ? `${Math.round(p)}%` : "";
-
 
 const enrich = (data: Category[]): CategoryV[] =>
   data.map((c) => {
@@ -63,7 +58,9 @@ export default function SalesByCategory({
 }: SalesByCategoryProps) {
   const cats = useMemo(() => enrich(data), [data]);
   const [open, setOpen] = useState<string | null>(null);
-  const [highlighted, setHighlighted] = useState<Record<string, string | null>>({});
+  const [highlighted, setHighlighted] = useState<Record<string, string | null>>(
+    {},
+  );
 
   const totalM = sum(cats.map((c) => c.m));
   const totalFY = sum(cats.map((c) => c.fy));
@@ -82,7 +79,7 @@ export default function SalesByCategory({
           <span>₹ Lacs · Month / FY</span>
           <button
             type="button"
-            onClick={() => setOpen(open ? null : cats[0]?.name ?? null)}
+            onClick={() => setOpen(open ? null : (cats[0]?.name ?? null))}
             className="rounded px-1.5 py-0.5 font-medium text-brand-600 hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             {open ? "Collapse all" : "Expand all"}
@@ -149,8 +146,7 @@ export default function SalesByCategory({
                           setOpen(c.name);
                           setHighlighted((prev) => ({
                             ...prev,
-                            [c.name]:
-                              prev[c.name] === g.name ? null : g.name,
+                            [c.name]: prev[c.name] === g.name ? null : g.name,
                           }));
                         }}
                         className={`flex min-w-0 cursor-pointer items-center truncate px-1.5 text-[11px] ${SEG[i % SEG.length].bar}`}
@@ -205,52 +201,54 @@ export default function SalesByCategory({
                   const colorIndex = c.groups.indexOf(g);
                   const isHighlighted = activeGroup === g.name;
                   return (
-                  <div key={g.name}>
-                    {/* Group row */}
-                    <div className={`${COLS} mt-0.5`}>
-                      <span />
-                      <div
-                        className={`${INNER} h-6 rounded text-xs font-medium text-ink-900 ${isHighlighted ? "bg-sky-100" : "bg-slate-50"}`}
-                      >
-                        <span className="flex items-center truncate pl-2">
-                          <span
-                            className={`mr-1.5 inline-block h-2 w-2 shrink-0 rounded-sm ${SEG[colorIndex % SEG.length].dot}`}
-                          />
-                          {g.name}
-                        </span>
-                        <span className="text-right tabular-nums">
-                          {fmtM.format(g.m)}
-                        </span>
-                        <span className="text-right tabular-nums">
-                          {fmtFY.format(g.fy)}
-                        </span>
-                        <span className="pr-1 text-right tabular-nums text-ink-500">
-                          {Math.round(pct(g.fy, c.fy))}%
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Product rows */}
-                    {g.products.map((p) => (
-                      <div key={p.name} className={COLS}>
+                    <div key={g.name}>
+                      {/* Group row */}
+                      <div className={`${COLS} mt-0.5`}>
                         <span />
-                        <div className={`${INNER} h-6 text-xs text-ink-900 ${isHighlighted ? "bg-sky-100" : ""}`}>
-                          <span className="truncate border-l border-line pl-5">
-                            {p.name}
+                        <div
+                          className={`${INNER} h-6 rounded text-xs font-medium text-ink-900 ${isHighlighted ? "bg-sky-100" : "bg-slate-50"}`}
+                        >
+                          <span className="flex items-center truncate pl-2">
+                            <span
+                              className={`mr-1.5 inline-block h-2 w-2 shrink-0 rounded-sm ${SEG[colorIndex % SEG.length].dot}`}
+                            />
+                            {g.name}
                           </span>
                           <span className="text-right tabular-nums">
-                            {fmtM.format(p.m)}
+                            {fmtM.format(g.m)}
                           </span>
-                          <span className="text-right tabular-nums text-ink-500">
-                            {fmtFY.format(p.fy)}
+                          <span className="text-right tabular-nums">
+                            {fmtFY.format(g.fy)}
                           </span>
                           <span className="pr-1 text-right tabular-nums text-ink-500">
-                            {Math.round(pct(p.fy, c.fy))}%
+                            {Math.round(pct(g.fy, c.fy))}%
                           </span>
                         </div>
                       </div>
-                    ))}
-                  </div>
+
+                      {/* Product rows */}
+                      {g.products.map((p) => (
+                        <div key={p.name} className={COLS}>
+                          <span />
+                          <div
+                            className={`${INNER} h-6 text-xs text-ink-900 ${isHighlighted ? "bg-sky-100" : ""}`}
+                          >
+                            <span className="truncate border-l border-line pl-5">
+                              {p.name}
+                            </span>
+                            <span className="text-right tabular-nums">
+                              {fmtM.format(p.m)}
+                            </span>
+                            <span className="text-right tabular-nums text-ink-500">
+                              {fmtFY.format(p.fy)}
+                            </span>
+                            <span className="pr-1 text-right tabular-nums text-ink-500">
+                              {Math.round(pct(p.fy, c.fy))}%
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   );
                 })}
               </div>
