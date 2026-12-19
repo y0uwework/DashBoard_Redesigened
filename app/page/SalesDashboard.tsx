@@ -16,7 +16,7 @@ export default function DashboardNew() {
       <div className="mx-auto w-full rounded-3xl border  border-white/70 bg-white/70 backdrop-blur-xl shadow-2xl shadow-black/10 overflow-hidden flex">
         <div className="flex-1 min-w-0 flex flex-col">
           <Header />
-          <main className="m-3 mt-0 space-y-4">
+          <main className="m-3 space-y-4 mt-3">
             <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <SalesPerformance />
               <SalesOrders />

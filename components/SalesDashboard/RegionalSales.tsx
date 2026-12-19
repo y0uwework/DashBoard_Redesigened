@@ -293,7 +293,7 @@ export default function RegionalSales({
       <div className="mb-1 px-1 text-[11px] font-medium uppercase tracking-wide text-ink-500">
         {LEVELS[level]} ({node.children.length})
       </div>
-      <div className="flex-1 space-y-1 overflow-y-auto pr-1">
+      <div className="flex-1 space-y-1 overflow-y-auto pr-1 max-h-[60vh]">
         {node.children.map((c, i) => (
           <Row
             key={`${path.join("/")}/${c.name}`}
