@@ -17,13 +17,6 @@ function FooterItem({ item }: { item: KpiFooterItem }) {
     item.tone === "down" ? "text-xs font-semibold text-down" : "";
   return (
     <span className={`flex items-center gap-1 ${toneClass}`}>
-      {item.dot && (
-        <span
-          className={`size-1.5 rounded-full ${
-            item.dot === "up" ? "bg-up" : "bg-down"
-          }`}
-        />
-      )}
       {item.chevronDown && <ChevronDown className="size-3" />}
       {item.bold ? (
         <b className="text-xs text-ink-900">{item.label}</b>
@@ -33,6 +26,13 @@ function FooterItem({ item }: { item: KpiFooterItem }) {
         </>
       ) : (
         item.label
+      )}
+      {item.dot && (
+        <span
+          className={`size-1.5 rounded-full ${
+            item.dot === "up" ? "bg-up" : "bg-down"
+          }`}
+        />
       )}
     </span>
   );
