@@ -22,9 +22,15 @@ export default function DashboardNew() {
               <SalesOrders />
             </section>
             <KpiRow2 />
-            <SalesByCategory />
+            <div className="flex gap-4 items-start">
+              <div className="min-w-0 flex-1">
+                <RegionalSales data={buildMockRegionalSales()} />
+              </div>
+              <div className="min-w-0 flex-[2] overflow-x-auto">
+                <SalesByCategory />
+              </div>
+            </div>
             <section className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
-              <RegionalSales data={buildMockRegionalSales()} />
               <MonthlySales />
             </section>
             <MyTeam

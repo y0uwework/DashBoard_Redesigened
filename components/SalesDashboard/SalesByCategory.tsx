@@ -72,7 +72,7 @@ export default function SalesByCategory({
     setOpen((prev) => (prev === name ? null : name));
 
   return (
-    <section className="rounded-lg border border-line bg-white p-3">
+    <section className="rounded-lg border border-line bg-white p-3 max-h-[420px] sm:max-h-[520px] overflow-y-auto">
       {/* Title bar */}
       <div className="mb-1 flex items-baseline justify-between px-1">
         <h2 className="text-sm font-semibold text-red-500">
