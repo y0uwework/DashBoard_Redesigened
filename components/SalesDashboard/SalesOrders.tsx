@@ -22,7 +22,7 @@ export default function SalesOrders() {
         455
       </div> */}
 
-      <div className="mt-auto flex justify-between border-t border-line/70 text-xs text-ink-500 pt-2">
+      <div className="mt-2 flex justify-between text-xs text-ink-500">
         <span>Pending (FY)</span>
         <span className="font-semibold text-ink-900">311</span>
       </div>
