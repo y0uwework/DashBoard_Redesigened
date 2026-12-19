@@ -14,22 +14,22 @@ const colorMap = {
 
 function FooterItem({ item }: { item: KpiFooterItem }) {
   const toneClass =
-    item.tone === "down" ? "text-sm font-semibold text-down" : "";
+    item.tone === "down" ? "text-xs font-semibold text-down" : "";
   return (
     <span className={`flex items-center gap-1 ${toneClass}`}>
       {item.dot && (
         <span
-          className={`size-2 rounded-full ${
+          className={`size-1.5 rounded-full ${
             item.dot === "up" ? "bg-up" : "bg-down"
           }`}
         />
       )}
       {item.chevronDown && <ChevronDown className="size-3" />}
       {item.bold ? (
-        <b className="text-sm text-ink-900">{item.label}</b>
+        <b className="text-xs text-ink-900">{item.label}</b>
       ) : item.value ? (
         <>
-          {item.label} <b className="ml-1 text-sm text-ink-900">{item.value}</b>
+          {item.label} <b className="ml-1 text-xs text-ink-900">{item.value}</b>
         </>
       ) : (
         item.label
@@ -47,28 +47,44 @@ export default function KpiRow2() {
         return (
           <div
             key={card.id}
-            className={`rounded-2xl border border-white/80 p-4 shadow-sm bg-gradient-to-r ${c.gradient} transition hover:shadow-md`}
+            className={`rounded-2xl border border-white/80 p-3 shadow-sm bg-gradient-to-r ${c.gradient} transition hover:shadow-md`}
           >
-            <div className="flex items-center gap-4">
-              <div className="size-12 rounded-xl bg-white shadow-md shadow-black/5 grid place-items-center">
-                <Icon className={`size-6 stroke-[1.75] ${c.icon}`} />
-              </div>
-              <div>
-                <div className="text-sm text-ink-500">{card.label}</div>
-                <div className="text-2xl font-bold text-ink-900">
-                  {card.value}
-                  {card.unit && (
-                    <span className="text-sm font-normal text-ink-500">
-                      {" "}
-                      {card.unit}
-                    </span>
-                  )}
+            <div className="flex items-center gap-3 justify-between">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="size-9 rounded-lg bg-white shadow-md shadow-black/5 grid place-items-center shrink-0">
+                  <Icon className={`size-4 stroke-[1.75] ${c.icon}`} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs text-ink-500 truncate">
+                    {card.label}
+                  </div>
+                  <div className="text-lg font-bold text-ink-900 leading-tight">
+                    {card.value}
+                    {card.unit && (
+                      <span className="text-xs font-normal text-ink-500">
+                        {" "}
+                        {card.unit}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="mt-3 pt-3 border-t border-line/70 flex justify-between text-xs text-ink-500">
-              <FooterItem item={card.footer.left} />
-              <FooterItem item={card.footer.right} />
+              {(() => {
+                const twoDetails =
+                  !!(card.footer.left.value || card.footer.left.bold) &&
+                  !!(card.footer.right.value || card.footer.right.bold);
+                return twoDetails ? (
+                  <div className="flex flex-col items-end gap-0.5 text-xs text-ink-500 shrink-0">
+                    <FooterItem item={card.footer.left} />
+                    <FooterItem item={card.footer.right} />
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-end text-xs text-ink-500 shrink-0">
+                    <span>{card.footer.left.label}</span>
+                    <FooterItem item={card.footer.right} />
+                  </div>
+                );
+              })()}
             </div>
           </div>
         );
