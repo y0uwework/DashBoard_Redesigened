@@ -2,21 +2,23 @@
 import { useState } from "react";
 import { STAGES, FAMILIES, STOCK_ROWS } from "@/config/StockConfig";
 
-const total = (list) => list.reduce((sum, r) => sum + Number(r.value || 0), 0);
-const money = (v) =>
+const total = (list: { value?: string | number }[]) =>
+  list.reduce((sum, r) => sum + Number(r.value || 0), 0);
+const money = (v: number) =>
   v >= 1e7 ? `₹${(v / 1e7).toFixed(2)} Cr` : `₹${(v / 1e5).toFixed(1)} L`;
-
 export default function StockStageCards({ rows = STOCK_ROWS }) {
   const [family, setFamily] = useState("All");
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState<string | null>(null);
 
   const data =
-    family === "All" ? rows : rows.filter((r) => r.family === family);
-  const stage = STAGES.find((s) => s.key === open);
-  const items = data.filter((r) => r.stage === open);
+    family === "All"
+      ? rows
+      : rows.filter((r: { family: string }) => r.family === family);
+  const stage = STAGES.find((s: { key: string }) => s.key === open);
+  const items = data.filter((r: { stage: string }) => r.stage === open);
   const depots = [...new Set(items.map((r) => r.depot))]
     .map((name) => {
-      const list = items.filter((r) => r.depot === name);
+      const list = items.filter((r: { depot: string }) => r.depot === name);
       return { name, list, value: total(list) };
     })
     .sort((a, b) => b.value - a.value);
@@ -42,7 +44,7 @@ export default function StockStageCards({ rows = STOCK_ROWS }) {
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {STAGES.map((s) => {
-          const list = data.filter((r) => r.stage === s.key);
+          const list = data.filter((r: { stage: string }) => r.stage === s.key);
           return (
             <button
               key={s.key}
@@ -68,36 +70,50 @@ export default function StockStageCards({ rows = STOCK_ROWS }) {
           {depots.length === 0 && (
             <p className="text-xs text-slate-500">No stock here</p>
           )}
-          {depots.map((d) => (
-            <div key={d.name}>
-              <div className="flex justify-between text-xs font-medium text-slate-800">
-                <span>{d.name}</span>
-                <span>{money(d.value)}</span>
+          {depots.map(
+            (d: { name: string; list: typeof items; value: number }) => (
+              <div key={d.name}>
+                <div className="flex justify-between text-xs font-medium text-slate-800">
+                  <span>{d.name}</span>
+                  <span>{money(d.value)}</span>
+                </div>
+                <div className="my-1 h-1.5 rounded-full bg-slate-100">
+                  <div
+                    className={`h-1.5 rounded-full ${stage.bar}`}
+                    style={{
+                      width: `${(d.value / (total(items) || 1)) * 100}%`,
+                    }}
+                  />
+                </div>
+                <ul>
+                  {d.list.map(
+                    (
+                      r: {
+                        item: string;
+                        qty: string | number;
+                        unit: string;
+                        value?: string | number;
+                      },
+                      i,
+                    ) => (
+                      <li
+                        key={i}
+                        className="grid grid-cols-[1fr_auto_5rem] gap-3 py-0.5 text-xs text-slate-600"
+                      >
+                        <span className="truncate">{r.item}</span>
+                        <span>
+                          {Number(r.qty).toLocaleString("en-IN")} {r.unit}
+                        </span>
+                        <span className="text-right">
+                          {money(Number(r.value || 0))}
+                        </span>
+                      </li>
+                    ),
+                  )}
+                </ul>
               </div>
-              <div className="my-1 h-1.5 rounded-full bg-slate-100">
-                <div
-                  className={`h-1.5 rounded-full ${stage.bar}`}
-                  style={{ width: `${(d.value / (total(items) || 1)) * 100}%` }}
-                />
-              </div>
-              <ul>
-                {d.list.map((r, i) => (
-                  <li
-                    key={i}
-                    className="grid grid-cols-[1fr_auto_5rem] gap-3 py-0.5 text-xs text-slate-600"
-                  >
-                    <span className="truncate">{r.item}</span>
-                    <span>
-                      {Number(r.qty).toLocaleString("en-IN")} {r.unit}
-                    </span>
-                    <span className="text-right">
-                      {money(Number(r.value || 0))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            ),
+          )}
         </div>
       )}
     </section>
