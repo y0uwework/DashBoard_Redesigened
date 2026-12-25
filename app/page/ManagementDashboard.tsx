@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import {
   mockData,
   type DashboardData,
@@ -10,7 +9,7 @@ import {
   Drawer,
   RANGE_SCALE,
 } from "@/config/mdDashboardData";
-
+import { useCallback, useEffect, useState } from "react";
 import Header from "@/components/ManagementDashboard/Header";
 import ElectricianMeetCard from "@/components/ManagementDashboard/ElectricianMeetCard";
 import KpiCard from "@/components/ManagementDashboard/KpiCard";
@@ -21,6 +20,7 @@ import Stepper from "@/components/ManagementDashboard/Stepper";
 import FieldOps from "@/components/ManagementDashboard/FieldOps";
 import Expenses from "@/components/ManagementDashboard/Expenses";
 import DrillDrawer from "@/components/ManagementDashboard/DrillDrawer";
+import StockStageCards from "@/components/ManagementDashboard/Stocks";
 
 export default function MDDashboard({
   data = mockData,
@@ -84,8 +84,8 @@ export default function MDDashboard({
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
   return (
-    <div className="w-full bg-slate-50 bg-[radial-gradient(1200px_500px_at_10%_-10%,#e0e7ff_0%,transparent_60%),radial-gradient(900px_400px_at_100%_0%,#fce7f3_0%,transparent_55%)] font-sans text-slate-800 antialiased">
-      <div className="flex min-h-dvh w-full flex-col gap-2.5 p-2.5 text-xs lg:h-dvh lg:overflow-hidden 2xl:gap-3 2xl:p-4 2xl:text-sm">
+    <div className="w-full  bg-slate-50 bg-[radial-gradient(1200px_500px_at_10%_-10%,#e0e7ff_0%,transparent_60%),radial-gradient(900px_400px_at_100%_0%,#fce7f3_0%,transparent_55%)] font-sans text-slate-800 antialiased">
+      <div className="flex min-h-dvh w-full flex-col gap-2.5 text-xs lg:h-dvh lg:overflow-hidden 2xl:gap-3 2xl:p-4 2xl:text-sm">
         <Header
           greet={greet}
           now={now}
@@ -112,6 +112,7 @@ export default function MDDashboard({
           <FieldOps d={data} sc={sc} open={open} />
           <Expenses d={data} sc={sc} open={open} />
         </main>
+        <StockStageCards />
       </div>
       <DrillDrawer drawer={drawer} onClose={() => setDrawer(null)} />
     </div>

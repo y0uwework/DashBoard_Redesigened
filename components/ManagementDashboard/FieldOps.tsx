@@ -39,10 +39,15 @@ export default function FieldOps({
     low: "Low activity",
     absent: "Absent",
   } as const;
+  const tone = {
+    active: "text-emerald-600",
+    low: "text-amber-600",
+    absent: "text-rose-600",
+  } as const;
   let off = 0;
   return (
-    <article className={`${card} md:col-span-3 lg:col-span-5`}>
-      <div className="mb-1.5 flex items-start justify-between">
+    <article className={`${card} overflow-hidden md:col-span-3 lg:col-span-5`}>
+      <div className="mb-1.5 flex shrink-0 items-start justify-between">
         <div>
           <h3 className={ttl}>Field operations</h3>
           <p className={sub}>Attendance, visits &amp; who is doing what</p>
@@ -51,9 +56,9 @@ export default function FieldOps({
           {Math.round((d.attendance[0].count / tot) * 100)}% present
         </span>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-5">
-        <div className="flex flex-col items-center justify-center gap-2 sm:col-span-2 sm:min-h-0 sm:self-start">
-          <div className="relative h-24 w-24 2xl:h-28 2xl:w-28">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-5 sm:grid-rows-[minmax(0,1fr)]">
+        <div className="flex flex-col items-center justify-center gap-1.5 sm:col-span-2 sm:min-h-0">
+          <div className="relative h-16 w-16 [@media(max-height:820px)]:h-12 [@media(max-height:820px)]:w-12 2xl:h-20 2xl:w-20">
             <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
               <circle
                 cx="18"
@@ -83,19 +88,19 @@ export default function FieldOps({
               })}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-lg font-extrabold leading-none">
+              <span className="text-sm font-extrabold leading-none [@media(max-height:820px)]:text-[11px]">
                 {d.attendance[0].count}
               </span>
-              <span className="text-[10px] text-slate-400">
+              <span className="text-[9px] text-slate-400 [@media(max-height:820px)]:hidden">
                 of {tot} in field
               </span>
             </div>
           </div>
-          <div className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-[11px]">
+          <div className="flex flex-wrap justify-center gap-x-2 gap-y-0.5 text-[10px]">
             {d.attendance.map((r) => (
               <span key={r.label} className="flex items-center gap-1">
                 <i
-                  className="h-2 w-2 rounded-full"
+                  className="h-1.5 w-1.5 rounded-full"
                   style={{ background: r.color }}
                 />
                 {r.label} <b>{r.count}</b>
@@ -114,7 +119,7 @@ export default function FieldOps({
                 <div
                   key={i}
                   title={`${9 + i}:00 · ${v} visits`}
-                  className="h-5 rounded bg-indigo-500"
+                  className="h-4 rounded bg-indigo-500 [@media(max-height:820px)]:h-3"
                   style={{ opacity: 0.12 + (v / mx) * 0.88 }}
                 />
               ))}
@@ -127,46 +132,52 @@ export default function FieldOps({
           </div>
         </div>
 
-        <div className="min-h-0 sm:col-span-3 sm:overflow-y-auto sm:overscroll-contain">
-          <p className="sticky top-0 z-10 mb-1 bg-white pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className="flex min-h-0 flex-col sm:col-span-3">
+          <p className="mb-1 shrink-0 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             Salesperson activity
           </p>
-          <ul className="space-y-1">
+          <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pr-0.5">
             {d.reps.map((r, i) => (
-              <li key={r.name}>
+              <li key={r.name} className="shrink-0">
                 <button
                   onClick={() =>
                     open(`${r.name} · visits`, sc(r.visits), "REP")
                   }
-                  className={`${tap} flex w-full items-center gap-2 rounded-xl p-1.5 text-left ring-1 ring-slate-100`}
+                  className={`${tap} relative flex w-full shrink-0 items-center gap-2 overflow-hidden rounded-lg px-2 py-1.5 text-left ring-1 ring-slate-100`}
                 >
                   <span
-                    className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${GRADS[i % 5]} text-[10px] font-bold text-white`}
+                    className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${GRADS[i % 5]} text-[10px] font-bold text-white`}
                   >
                     {initials(r.name)}
                     <i
                       className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${dot[r.status]}`}
                     />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between text-xs font-semibold">
+                  <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+                    <span className="flex items-baseline justify-between gap-1.5 text-[11px] font-semibold leading-none">
                       <span className="truncate">{r.name}</span>
-                      <span className="tabular-nums text-slate-500">
+                      <span className="shrink-0 tabular-nums">
                         {sc(r.visits)}
-                        <span className="text-slate-300">/{sc(r.planned)}</span>
+                        <span className="font-medium text-slate-300">
+                          /{sc(r.planned)}
+                        </span>
                       </span>
                     </span>
-                    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-slate-100">
-                      <i
-                        className={`block h-full rounded-full ${dot[r.status]}`}
-                        style={{
-                          width: `${Math.min(100, (r.visits / r.planned) * 100)}%`,
-                        }}
-                      />
-                    </span>
-                    <span className="mt-0.5 flex justify-between text-[10px] text-slate-400">
-                      <span>{label[r.status]}</span>
-                      <span>{sc(r.orders)} orders</span>
+                    <span className="flex items-center gap-1.5 text-[10px] leading-none">
+                      <span className={`shrink-0 font-medium ${tone[r.status]}`}>
+                        {label[r.status]}
+                      </span>
+                      <span className="h-1 flex-1 overflow-hidden rounded-full bg-slate-100">
+                        <i
+                          className={`block h-full rounded-full ${dot[r.status]}`}
+                          style={{
+                            width: `${Math.min(100, (r.visits / r.planned) * 100)}%`,
+                          }}
+                        />
+                      </span>
+                      <span className="shrink-0 text-slate-400">
+                        {sc(r.orders)} orders
+                      </span>
                     </span>
                   </span>
                 </button>

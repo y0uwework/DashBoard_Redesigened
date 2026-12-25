@@ -25,8 +25,8 @@ export default function SoPipeline({
   const tot = so.reduce((a, r) => a + r.count, 0);
   const failed = sc(2);
   return (
-    <article className={`${card} md:col-span-3 lg:col-span-5`}>
-      <div className="mb-1.5 flex items-start justify-between">
+    <article className={`${card} overflow-hidden md:col-span-3 lg:col-span-5`}>
+      <div className="mb-1.5 flex shrink-0 items-start justify-between">
         <div>
           <h3 className={ttl}>Sales order pipeline</h3>
           <p className={sub}>Review → Approval → SAP</p>
@@ -35,7 +35,7 @@ export default function SoPipeline({
           {tot} orders · ₹11.1 Cr
         </span>
       </div>
-      <div className="mb-2 flex h-3 shrink-0 overflow-hidden rounded-full bg-slate-100">
+      <div className="mb-1.5 flex h-2.5 shrink-0 overflow-hidden rounded-full bg-slate-100">
         {so.map((r) => (
           <div
             key={r.stage}
@@ -45,24 +45,28 @@ export default function SoPipeline({
           />
         ))}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-2 gap-1.5 sm:grid-cols-3">
+      <div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3">
         {so.map((r) => (
           <button
             key={r.stage}
             onClick={() => open(`${r.stage} orders`, r.count, "SO")}
-            className={`${tap} flex flex-col justify-between rounded-xl bg-slate-50 p-2 text-left ring-1 ring-slate-100`}
+            className={`${tap} flex min-h-0 flex-col justify-center gap-0.5 overflow-hidden rounded-lg bg-slate-50 px-2 py-1 text-left ring-1 ring-slate-100`}
           >
-            <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+            <span className="flex items-center gap-1.5 text-[10px] font-medium leading-none text-slate-500">
               <span
-                className="h-2 w-2 rounded-full"
+                className="h-1.5 w-1.5 shrink-0 rounded-full"
                 style={{ background: r.color }}
               />
-              {r.stage}
+              <span className="truncate">{r.stage}</span>
             </span>
-            <span className="text-lg font-extrabold leading-none tabular-nums 2xl:text-xl">
-              {fmt(r.count)}
+            <span className="flex items-baseline justify-between gap-1">
+              <span className="text-base font-extrabold leading-none tabular-nums 2xl:text-lg">
+                {fmt(r.count)}
+              </span>
+              <span className="text-[10px] leading-none text-slate-400">
+                {r.value}
+              </span>
             </span>
-            <span className="text-[10px] text-slate-400">{r.value}</span>
           </button>
         ))}
       </div>
